@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-		xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
+
 	<parent>
 		<groupId>by.javaguru.jdmik</groupId>
 		<artifactId>parent</artifactId>
@@ -9,27 +11,11 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 
-	<groupId>by.javaguru.jdmik17</groupId>
+	<groupId>by.javaguru.education</groupId>
 	<artifactId>education-service</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
-
-
-	<url/>
-	<licenses>
-		<license/>
-	</licenses>
-	<developers>
-		<developer/>
-	</developers>
-	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
-	</scm>
+	<version>${revision}</version>
 
 	<properties>
-		<java.version>25</java.version>
 		<revision>1.0.0-SNAPSHOT</revision>
 		<org.mapstruct.version>1.6.3</org.mapstruct.version>
 		<org.projectlombok.mapstruct.binding>0.2.0</org.projectlombok.mapstruct.binding>
@@ -82,6 +68,7 @@
 		</dependency>
 
 		<!--		test		-->
+
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-test</artifactId>
@@ -134,7 +121,7 @@
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
 				<configuration>
-					<mainClass>by.javaguru.profiler.ProfilerApplication</mainClass>
+					<mainClass>by.javaguru.education.EducationApplication</mainClass>
 				</configuration>
 				<executions>
 					<execution>
@@ -173,5 +160,4 @@
 			</plugin>
 		</plugins>
 	</build>
-
 </project>
