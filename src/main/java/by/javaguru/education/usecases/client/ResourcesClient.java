@@ -1,9 +1,9 @@
 package by.javaguru.education.usecases.client;
 
-import by.javaguru.education.usecases.dto.ResourcesCreateDto;
-import by.javaguru.education.usecases.dto.ResourcesResponseDto;
+import by.javaguru.education.usecases.dto.AvailabilityRequestDto;
+import by.javaguru.education.usecases.dto.AvailabilityResponseDto;
 
 public interface ResourcesClient {
 
-    ResourcesResponseDto checkResources(ResourcesCreateDto dto);
+    AvailabilityResponseDto checkResources(AvailabilityRequestDto dto);
 }

@@ -3,9 +3,9 @@ package by.javaguru.education.usecases.service.impl;
 import by.javaguru.education.persistence.model.EducationRequest;
 import by.javaguru.education.persistence.util.RequestStatus;
 import by.javaguru.education.usecases.dto.*;
-import by.javaguru.education.usecases.mapper.EducationRequestMapper;
+import by.javaguru.education.usecases.mapper.EducationMapper;
 import by.javaguru.education.usecases.service.*;
-import java.time.YearMonth;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -15,19 +15,19 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class EducationRequestProcessServiceImpl implements EducationRequestProcessService {
+public class EducationProcessServiceImpl implements EducationProcessService {
 
-    private final EducationRequestPersistenceService requestService;
+    private final EducationPersistenceService requestService;
     private final AccountingService accountingService;
     private final ResourcesService resourcesService;
     private final ProfilerService profilerService;
 
-    private final EducationRequestMapper requestMapper;
+    private final EducationMapper requestMapper;
 
     private static final String TYPE = "education";
 
     @Override
-    public EducationRequestResponseDto create(EducationRequestCreateDto dto) {
+    public EducationResponseDto create(EducationRequestDto dto) {
         // DTO to Entity
         EducationRequest newRequest = requestMapper.toEntity(dto);
         newRequest.setStatus(RequestStatus.CREATED);
@@ -38,7 +38,7 @@ public class EducationRequestProcessServiceImpl implements EducationRequestProce
         // Trigger external workflows - budget allocation and availability check
         processExternalServices(newRequest);
 
-        return requestMapper.toDto(newRequest);
+        return getEducationRequest(newRequest.getId());
     }
 
     private void processExternalServices(EducationRequest request) {
@@ -51,8 +51,6 @@ public class EducationRequestProcessServiceImpl implements EducationRequestProce
             log.warn("Budget allocation failed for request ID: {}", request.getId());
             return;
         }
-
-        log.info("Starting external workflows for request ID: {}", request.getId());
 
         // Resources-Check
         boolean resourcesPassed = tryCheckResources(request);
@@ -68,42 +66,32 @@ public class EducationRequestProcessServiceImpl implements EducationRequestProce
     }
 
     private boolean tryAllocateBudget(EducationRequest request) {
-        try {
-            BudgetAllocationResponseDto response = accountingService.allocateBudget(
-                    new BudgetAllocationCreateDto(request.getId(), TYPE, request.getBudget()));
-            return response != null && response.allocated();
-        } catch (Exception e) {
-            log.error("Technical error during budget allocation for ID: {}", request.getId(), e);
-            return false;
-        }
+        BudgetResponseDto response =
+                accountingService.allocateBudget(new BudgetRequestDto(request.getId(), TYPE, request.getBudget()));
+        return response != null && response.allocated();
     }
 
     private boolean tryCheckResources(EducationRequest request) {
-        try {
-            ResourcesResponseDto response = resourcesService.checkResources(new ResourcesCreateDto(
-                    request.getId(),
-                    TYPE,
-                    request.getName(),
-                    request.getSurname(),
-                    request.getCvUuid(),
-                    request.getPeriodFrom(),
-                    request.getPeriodTo()));
-            return response != null && response.passed();
-        } catch (Exception e) {
-            log.error("Technical error during resource check for ID: {}", request.getId(), e);
-            return false;
-        }
+        AvailabilityResponseDto response = resourcesService.checkResources(new AvailabilityRequestDto(
+                request.getId(),
+                TYPE,
+                request.getName(),
+                request.getSurname(),
+                request.getCvUuid(),
+                request.getPeriodFrom(),
+                request.getPeriodTo()));
+        return response != null && response.passed();
     }
 
     @Override
-    public EducationRequestResponseDto getEducationRequest(Long id) {
+    public EducationResponseDto getEducationRequest(Long id) {
         log.debug("Fetching education request with ID: {}", id);
 
         return requestMapper.toDto(requestService.getEducationRequest(id));
     }
 
     @Override
-    public EducationRequestResponseDto updateStatus(Long id, RequestStatus newStatus) {
+    public EducationResponseDto updateStatus(Long id, RequestStatus newStatus) {
         var request = requestService.getEducationRequest(id);
         request.setStatus(newStatus);
 
@@ -115,7 +103,7 @@ public class EducationRequestProcessServiceImpl implements EducationRequestProce
                                     .sequenceNumber(1)
                                     .periodFrom(request.getPeriodFrom())
                                     .periodTo(request.getPeriodTo())
-                                    .presentTime(request.getPeriodTo().compareTo(YearMonth.now()) >= 0)
+                                    .presentTime(!request.getPeriodTo().isBefore(LocalDate.now()))
                                     .school(request.getSchool())
                                     .courseName(request.getCourseName())
                                     .description(request.getDescription())
@@ -126,6 +114,7 @@ public class EducationRequestProcessServiceImpl implements EducationRequestProce
 
             request.setStatus(RequestStatus.FINISHED);
         }
+        requestService.create(request);
         return requestMapper.toDto(request);
     }
 
