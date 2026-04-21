@@ -2,8 +2,8 @@ package by.javaguru.education.usecases.service.impl;
 
 import by.javaguru.education.api.exeption.EducationRequestNotFoundException;
 import by.javaguru.education.persistence.model.EducationRequest;
-import by.javaguru.education.persistence.repository.EducationRequestRepository;
-import by.javaguru.education.usecases.service.EducationRequestPersistenceService;
+import by.javaguru.education.persistence.repository.EducationRepository;
+import by.javaguru.education.usecases.service.EducationPersistenceService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -11,9 +11,9 @@ import org.springframework.stereotype.Service;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-public class EducationRequestPersistenceServiceImpl implements EducationRequestPersistenceService {
+public class EducationPersistenceServiceImpl implements EducationPersistenceService {
 
-    private final EducationRequestRepository repository;
+    private final EducationRepository repository;
 
     @Override
     public void create(EducationRequest request) {

@@ -3,8 +3,8 @@ package unit;
 import static org.mockito.Mockito.*;
 
 import by.javaguru.education.usecases.client.ResourcesClient;
-import by.javaguru.education.usecases.dto.ResourcesCreateDto;
-import by.javaguru.education.usecases.dto.ResourcesResponseDto;
+import by.javaguru.education.usecases.dto.AvailabilityRequestDto;
+import by.javaguru.education.usecases.dto.AvailabilityResponseDto;
 import by.javaguru.education.usecases.service.impl.ResourcesServiceImpl;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -24,8 +24,8 @@ public class ResourceServiceTest {
 
     @Test
     void callResources() {
-        ResourcesCreateDto createDto = ResourcesTestData.getResourcesCreateDto();
-        ResourcesResponseDto responseDto = ResourcesTestData.getResourcesResponseDto();
+        AvailabilityRequestDto createDto = ResourcesTestData.getResourcesCreateDto();
+        AvailabilityResponseDto responseDto = ResourcesTestData.getResourcesResponseDto();
 
         when(resourcesClient.checkResources(createDto)).thenReturn(responseDto);
 

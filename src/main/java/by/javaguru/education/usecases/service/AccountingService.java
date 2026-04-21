@@ -1,9 +1,9 @@
 package by.javaguru.education.usecases.service;
 
-import by.javaguru.education.usecases.dto.BudgetAllocationCreateDto;
-import by.javaguru.education.usecases.dto.BudgetAllocationResponseDto;
+import by.javaguru.education.usecases.dto.BudgetRequestDto;
+import by.javaguru.education.usecases.dto.BudgetResponseDto;
 
 public interface AccountingService {
 
-    BudgetAllocationResponseDto allocateBudget(BudgetAllocationCreateDto allocationBudgetRequestDto);
+    BudgetResponseDto allocateBudget(BudgetRequestDto allocationBudgetRequestDto);
 }

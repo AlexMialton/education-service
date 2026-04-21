@@ -1,10 +1,9 @@
 package by.javaguru.education.persistence.model;
 
 import by.javaguru.education.persistence.util.RequestStatus;
-import by.javaguru.education.persistence.util.YearMonthDateAttributeConverter;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
-import java.time.YearMonth;
+import java.time.LocalDate;
 import java.util.UUID;
 import lombok.*;
 
@@ -29,13 +28,11 @@ public class EducationRequest {
     @Column(name = "cv_uuid", unique = true, nullable = false)
     private UUID cvUuid;
 
-    @Convert(converter = YearMonthDateAttributeConverter.class)
     @Column(name = "period_from", nullable = false)
-    private YearMonth periodFrom;
+    private LocalDate periodFrom;
 
-    @Convert(converter = YearMonthDateAttributeConverter.class)
     @Column(name = "period_to", nullable = false)
-    private YearMonth periodTo;
+    private LocalDate periodTo;
 
     @Column(nullable = false)
     private BigDecimal budget;
