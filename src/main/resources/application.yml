@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: EDUCATION-SERVICE
+
+  config:
+    import: "optional:configserver:${CONFIG_SERVER}"
+  cloud:
+    config:
+      fail-fast: true # if you can't access config-server - fail
+      retry:
+        max-attempts: 6

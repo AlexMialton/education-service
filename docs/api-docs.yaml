@@ -1,0 +1,243 @@
+openapi: 3.1.0
+info:
+  title: Education API
+  description: Education application
+  license:
+    name: Apache 2.0
+    url: http://springdoc.org
+  version: v1.0.0
+servers:
+- url: http://localhost:8080
+  description: Generated server url
+security:
+- JWT Token: []
+tags:
+- name: EducationRequestService Controller
+  description: API for working with education requests
+paths:
+  /api/v1/request:
+    post:
+      tags:
+      - EducationRequestService Controller
+      summary: Save EducationRequest
+      operationId: create
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EducationRequestCreateDto"
+        required: true
+      responses:
+        "415":
+          description: Unsupported Media Type
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "400":
+          description: Invalid input data
+          content:
+            '*/*':
+              schema:
+                oneOf:
+                - type: object
+                  additionalProperties:
+                    type: string
+                - $ref: "#/components/schemas/ErrorResponse"
+        "201":
+          description: Request successfully created
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EducationRequestResponseDto"
+  /api/v1/request/{requestId}:
+    get:
+      tags:
+      - EducationRequestService Controller
+      summary: Get EducationRequest
+      description: Get EducationRequest by Id
+      operationId: get
+      parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      responses:
+        "415":
+          description: Unsupported Media Type
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "400":
+          description: Bad Request
+          content:
+            '*/*':
+              schema:
+                oneOf:
+                - type: object
+                  additionalProperties:
+                    type: string
+                - $ref: "#/components/schemas/ErrorResponse"
+        "200":
+          description: Request found
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EducationRequestResponseDto"
+        "404":
+          description: Request not found
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EducationRequestResponseDto"
+    patch:
+      tags:
+      - EducationRequestService Controller
+      summary: Update Request Status
+      description: Update Request Status by Id
+      operationId: update
+      parameters:
+      - name: requestId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/EducationRequestStatusUpdateDto"
+        required: true
+      responses:
+        "415":
+          description: Unsupported Media Type
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "400":
+          description: Bad Request
+          content:
+            '*/*':
+              schema:
+                oneOf:
+                - type: object
+                  additionalProperties:
+                    type: string
+                - $ref: "#/components/schemas/ErrorResponse"
+        "200":
+          description: Status successfully updated
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EducationRequestResponseDto"
+        "404":
+          description: Request not found
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/EducationRequestResponseDto"
+components:
+  schemas:
+    ErrorResponse:
+      type: object
+      properties:
+        statusCode:
+          type: integer
+          format: int32
+        message:
+          type: string
+        timeStamp:
+          type: string
+          format: date-time
+    EducationRequestCreateDto:
+      type: object
+      properties:
+        name:
+          type: string
+        surname:
+          type: string
+        periodFrom:
+          type: string
+        periodTo:
+          type: string
+        cvUuid:
+          type: string
+          format: uuid
+        budget:
+          type: number
+        school:
+          type: string
+        courseName:
+          type: string
+        description:
+          type: string
+        certificateUrl:
+          type: string
+      required:
+      - courseName
+      - cvUuid
+    EducationRequestResponseDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
+        surname:
+          type: string
+        cvUuid:
+          type: string
+          format: uuid
+        periodFrom:
+          type: string
+        periodTo:
+          type: string
+        budget:
+          type: number
+        school:
+          type: string
+        courseName:
+          type: string
+        description:
+          type: string
+        certificateUrl:
+          type: string
+        status:
+          type: string
+          enum:
+          - CREATED
+          - BUDGET_FAILED
+          - BUDGET_ALLOCATED
+          - RESOURCES_FAILED
+          - RESOURCES_PASSED
+          - APPROVED
+          - SUCCESS
+          - CANCEL
+          - FINISHED
+    EducationRequestStatusUpdateDto:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - CREATED
+          - BUDGET_FAILED
+          - BUDGET_ALLOCATED
+          - RESOURCES_FAILED
+          - RESOURCES_PASSED
+          - APPROVED
+          - SUCCESS
+          - CANCEL
+          - FINISHED
+  securitySchemes:
+    JWT Token:
+      type: http
+      name: JWT Token
+      scheme: bearer
+      bearerFormat: JWT

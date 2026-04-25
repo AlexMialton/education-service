@@ -11,10 +11,17 @@ import org.springframework.boot.restclient.autoconfigure.RestTemplateAutoConfigu
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
+import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.junit.jupiter.SpringExtension;
 
 @Target({ElementType.TYPE})
 @Retention(RetentionPolicy.RUNTIME)
+@TestPropertySource(
+        properties = {
+            "spring.config.import=optional:configserver:",
+            "spring.cloud.config.enabled=false",
+            "eureka.client.enabled=false"
+        })
 @ContextConfiguration(
         classes = {
             RestTemplateConfig.class,
