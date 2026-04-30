@@ -1,6 +1,6 @@
 package by.javaguru.education.usecases.service.impl;
 
-import by.javaguru.education.api.exeption.EducationRequestNotFoundException;
+import by.javaguru.education.api.exception.EducationRequestNotFoundException;
 import by.javaguru.education.persistence.model.EducationRequest;
 import by.javaguru.education.persistence.repository.EducationRepository;
 import by.javaguru.education.usecases.service.EducationPersistenceService;

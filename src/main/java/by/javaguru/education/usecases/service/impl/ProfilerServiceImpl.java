@@ -1,8 +1,12 @@
 package by.javaguru.education.usecases.service.impl;
 
+import by.javaguru.education.api.exception.resources.ResourcesBadRequestException;
+import by.javaguru.education.api.exception.resources.ResourcesNotFoundException;
 import by.javaguru.education.usecases.client.ProfilerClient;
 import by.javaguru.education.usecases.dto.UpdateCvDto;
 import by.javaguru.education.usecases.service.ProfilerService;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -15,12 +19,20 @@ public class ProfilerServiceImpl implements ProfilerService {
     private final ProfilerClient profilerClient;
 
     @Override
+    @Retry(name = "profiler-service")
+    @CircuitBreaker(name = "profiler-service", fallbackMethod = "createProfilerFallback")
     public void updateCv(UpdateCvDto dto) {
-        try {
-            profilerClient.updateCv(dto);
-            log.debug("CV-update went successfully");
-        } catch (Exception e) {
-            log.warn("CV-update failed: {}", e.getMessage());
+        profilerClient.updateCv(dto);
+        log.debug("CV-update went successfully");
+    }
+
+    @Override
+    public void createProfilerFallback(UpdateCvDto dto, Throwable exception) {
+        if (exception instanceof ResourcesNotFoundException || exception instanceof ResourcesBadRequestException) {
+            throw (RuntimeException) exception;
         }
+
+        // Otherwise, it's a server error or open circuit, so return availabilityPassed = false
+        log.warn("Fallback method called for updateCv {}", dto, exception);
     }
 }

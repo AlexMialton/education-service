@@ -1,5 +1,72 @@
+spring:
+  application:
+    name: EDUCATION-SERVICE
+  datasource:
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    url: ${DB_URL}
+  liquibase:
+    change-log: classpath:db.changelog/changelog.xml
+
 remote:
   accounting-service:
-    base-url: http://localhost:8081
+    base-url: http://ACCOUNTING-SERVICE
+  profiler-service:
+    base-url: http://PROFILER-SERVICE
   resources-service:
-    base-url: http://localhost:8082
+    base-url: http://RESOURCES-SERVICE
+
+resilience4j:
+  circuitbreaker:
+    circuit-breaker-aspect-order: 1 # Set Retry first and then Circuit breaker, whereas default is:  6. retry(5. circuitBraker(4. rateLimiter(3. timeLimiter(2. Bulkhead(1. Function))))
+    configs:
+      default:
+        sliding-window-type: COUNT_BASED   # COUNT_BASED means, only the last SlidingWindowSize calls are recorded and aggregated (there is also TIME_BASED)
+        sliding-window-size: 5             # How many calls are 100%
+        failure-rate-threshold: 50        # Failure rate threshold in %. Failure rate >= 50 -> CircuitBreaker goes on OPEN
+
+        slow-call-duration-threshold: 1s  # Duration threshold above which call are considered slow
+        slow-call-rate-threshold: 50      # Slow calls rate threshold in %. Failure rate >= 50 -> CircuitBreaker goes on OPEN
+
+        minimum-number-of-calls: 2         # min number of calls required to be made before CircuitBreaker can calculate error/slow rate
+        wait-duration-in-open-state: 5s    # How long should it wait before going from OPENED to HALF-OPEN
+        permitted-number-of-calls-in-half-open-state: 3 # Number of try-calls when in HALF-OPEN state
+    instances:
+      accounting-service: # Service name from the @Retry and @CircuitBreaker annotations in the service-class
+        base-config: default
+        ignore-exceptions:
+          - by.javaguru.education.api.exception.accounting.AccountingBadRequestException
+          - by.javaguru.education.api.exception.accounting.AccountingNotFoundException
+      resources-service:
+        base-config: default
+        ignore-exceptions:
+          - by.javaguru.education.api.exception.resources.ResourcesBadRequestException
+          - by.javaguru.education.api.exception.resources.ResourcesNotFoundException
+      profiler-service:
+        base-config: default
+        ignore-exceptions:
+          - by.javaguru.education.api.exception.profiler.ProfilerBadRequestException
+          - by.javaguru.education.api.exception.profiler.ProfilerNotFoundException
+  retry:
+    retry-aspect-order: 2 # First Retry and then Circuit breaker
+    configs:
+      default:
+        max-attempts: 3
+        wait-duration: 50ms
+
+    instances:
+      accounting-service:
+        base-config: default
+        ignore-exceptions:
+          - by.javaguru.education.api.exception.accounting.AccountingBadRequestException
+          - by.javaguru.education.api.exception.accounting.AccountingNotFoundException
+      resources-service:
+        base-config: default
+        ignore-exceptions:
+          - by.javaguru.education.api.exception.resources.ResourcesBadRequestException
+          - by.javaguru.education.api.exception.resources.ResourcesNotFoundException
+      profiler-service:
+        base-config: default
+        ignore-exceptions:
+          - by.javaguru.education.api.exception.profiler.ProfilerBadRequestException
+          - by.javaguru.education.api.exception.profiler.ProfilerNotFoundException
