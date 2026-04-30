@@ -6,4 +6,6 @@ import by.javaguru.education.usecases.dto.BudgetResponseDto;
 public interface AccountingService {
 
     BudgetResponseDto allocateBudget(BudgetRequestDto allocationBudgetRequestDto);
+
+    BudgetResponseDto createAccountingFallback(BudgetRequestDto dto, Throwable exception);
 }
