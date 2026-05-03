@@ -41,7 +41,7 @@ public class AccountingServiceImpl implements AccountingService {
     public BudgetResponseDto createAccountingFallback(BudgetRequestDto dto, Throwable exception) {
 
         if (exception instanceof AccountingNotFoundException || exception instanceof AccountingBadRequestException) {
-            throw (RuntimeException) exception;
+            throw (RuntimeException) exception; // otherwise the fallback method will be called on them
         }
 
         // Otherwise, it's a server error or open circuit, so return budgetAllocated = false

@@ -11,7 +11,7 @@ public class ProfilerFeignConfig {
     @Bean
     public ErrorDecoder errorDecoder() {
         return new BaseFeignErrorDecoder(
-                "Profiler-service",
+                "profiler-service",
                 ProfilerBadRequestException::new,
                 ProfilerNotFoundException::new,
                 ProfilerServerException::new,

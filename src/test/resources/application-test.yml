@@ -1,20 +1,12 @@
 spring:
   application:
-    name: EDUCATION-SERVICE
+    name: education-service
   datasource:
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     url: ${DB_URL}
   liquibase:
     change-log: classpath:db.changelog/changelog.xml
-
-remote:
-  accounting-service:
-    base-url: http://ACCOUNTING-SERVICE
-  profiler-service:
-    base-url: http://PROFILER-SERVICE
-  resources-service:
-    base-url: http://RESOURCES-SERVICE
 
 resilience4j:
   circuitbreaker:

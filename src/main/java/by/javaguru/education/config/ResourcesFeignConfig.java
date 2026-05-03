@@ -11,7 +11,7 @@ public class ResourcesFeignConfig {
     @Bean
     public ErrorDecoder errorDecoder() {
         return new BaseFeignErrorDecoder(
-                "Resources-service",
+                "resources-service",
                 ResourcesBadRequestException::new,
                 ResourcesNotFoundException::new,
                 ResourcesServerException::new,

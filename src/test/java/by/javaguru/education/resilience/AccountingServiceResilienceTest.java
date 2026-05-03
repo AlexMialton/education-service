@@ -34,10 +34,7 @@ import tools.jackson.databind.ObjectMapper;
 
 @RemoteClientTest
 @EnableWireMock
-@TestPropertySource(
-        properties = {
-            "remote.accounting-service.base-url=${wiremock.server.baseUrl}",
-        })
+@TestPropertySource(properties = {"remote.accounting-service.base-url=${wiremock.server.baseUrl}"})
 @ImportAutoConfiguration({
     CircuitBreakerAutoConfiguration.class,
     RetryAutoConfiguration.class,
