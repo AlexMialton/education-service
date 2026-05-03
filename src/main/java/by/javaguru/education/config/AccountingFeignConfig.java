@@ -11,7 +11,7 @@ public class AccountingFeignConfig {
     @Bean
     public ErrorDecoder errorDecoder() {
         return new BaseFeignErrorDecoder(
-                "Accounting-service",
+                "accounting-service",
                 AccountingBadRequestException::new,
                 AccountingNotFoundException::new,
                 AccountingServerException::new,

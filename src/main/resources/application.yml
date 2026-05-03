@@ -1,6 +1,6 @@
 spring:
   application:
-    name: EDUCATION-SERVICE
+    name: education-service
 
   config:
     import: "optional:configserver:${CONFIG_SERVER}"
