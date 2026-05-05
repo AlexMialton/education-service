@@ -8,6 +8,7 @@ import by.javaguru.education.usecases.service.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -97,9 +98,10 @@ public class EducationProcessServiceImpl implements EducationProcessService {
 
         if (newStatus == RequestStatus.SUCCESS) {
             updateCv(
-                    UpdateCvDto.builder()
+                    request.getCvUuid(),
+                    AddEducationInfoDto.builder()
                             .mainEducations(new ArrayList<>())
-                            .courses(List.of(CourseDto.builder()
+                            .courses(List.of(CourseRequestDto.builder()
                                     .sequenceNumber(1)
                                     .periodFrom(request.getPeriodFrom())
                                     .periodTo(request.getPeriodTo())
@@ -118,9 +120,9 @@ public class EducationProcessServiceImpl implements EducationProcessService {
         return requestMapper.toDto(request);
     }
 
-    private void updateCv(UpdateCvDto dto, Long id) {
+    private void updateCv(UUID cvUuid, AddEducationInfoDto dto, Long id) {
         try {
-            profilerService.updateCv(dto);
+            profilerService.updateCv(cvUuid, dto);
             log.info("CV successfully updated for request {}", id);
         } catch (Exception e) {
             log.error("Failed to update CV for request {}", id, e);

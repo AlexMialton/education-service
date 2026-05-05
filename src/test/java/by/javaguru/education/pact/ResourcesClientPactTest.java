@@ -117,9 +117,8 @@ public class ResourcesClientPactTest {
                         .build())
                 .willRespondWith()
                 .status(HttpStatus.BAD_REQUEST.value())
-                .body(newJsonBody((body) -> body.stringType("message", "Employee's surname must not be null")
-                                .integerType("status", 400)
-                                .numberType("timestamp", 1772049764696L))
+                .body(newJsonBody((body) ->
+                                body.stringType("education_requests[0].budget", "Employee's surname must not be null"))
                         .build())
                 .toPact(V4Pact.class);
     }

@@ -1,10 +1,11 @@
 package by.javaguru.education.usecases.service;
 
-import by.javaguru.education.usecases.dto.UpdateCvDto;
+import by.javaguru.education.usecases.dto.AddEducationInfoDto;
+import java.util.UUID;
 
 public interface ProfilerService {
 
-    void updateCv(UpdateCvDto dto);
+    AddEducationInfoDto updateCv(UUID cvUuid, AddEducationInfoDto dto);
 
-    void createProfilerFallback(UpdateCvDto dto, Throwable exception);
+    void createProfilerFallback(AddEducationInfoDto dto, Throwable exception);
 }

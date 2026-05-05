@@ -41,7 +41,7 @@ class BaseFeignErrorDecoder
                 .map(status -> switch (status) {
                     case BAD_REQUEST -> badRequest.apply("Invalid data");
                     case NOT_FOUND -> notFound.apply("Required dependency not found");
-                    case SERVICE_UNAVAILABLE, GATEWAY_TIMEOUT -> serverError.apply("Service temporarily unavailable");
+                    case HttpStatus s when s.is5xxServerError() -> serverError.apply("Service temporarily unavailable");
                     default -> unexpected.apply("Unexpected error from " + serviceName + ": " + status);
                 })
                 .orElseGet(() -> unexpected.apply("Unknown HTTP status: " + statusCode));
