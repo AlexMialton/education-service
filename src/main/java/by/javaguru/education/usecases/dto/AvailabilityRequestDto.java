@@ -1,7 +1,7 @@
 package by.javaguru.education.usecases.dto;
 
-import by.javaguru.education.validation.DateRangeHolder;
-import by.javaguru.education.validation.ValidEducationPeriod;
+import by.javaguru.education.usecases.util.Periodic;
+import by.javaguru.education.validation.PeriodToAfterOrEqualToPeriodFromValidation;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.FutureOrPresent;
@@ -12,7 +12,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 import lombok.Builder;
 
-@ValidEducationPeriod
+@PeriodToAfterOrEqualToPeriodFromValidation
 @Builder
 public record AvailabilityRequestDto(
         @NotNull(message = "Id must not be null") @Schema(defaultValue = "1", description = "Education id")
@@ -37,4 +37,4 @@ public record AvailabilityRequestDto(
         @NotNull(message = "PeriodTo must not be null") @FutureOrPresent(message = "PeriodTo cannot be in the past") @Schema(defaultValue = "2026-05-01", description = "Education end")
         @JsonFormat(pattern = "yyyy-MM-dd")
         LocalDate periodTo)
-        implements DateRangeHolder {}
+        implements Periodic<LocalDate> {}

@@ -108,9 +108,8 @@ public class AccountingClientPactTest {
                         .build())
                 .willRespondWith()
                 .status(HttpStatus.BAD_REQUEST.value())
-                .body(newJsonBody((body) -> body.stringType("message", "Budget must not be null")
-                                .integerType("status", 400)
-                                .numberType("timestamp", 1772049764696L))
+                .body(newJsonBody((body) ->
+                                body.stringType("education_requests[0].surname", "Budget surname must not be null"))
                         .build())
                 .toPact(V4Pact.class);
     }

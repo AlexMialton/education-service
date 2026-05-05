@@ -1,6 +1,7 @@
 package by.javaguru.education.usecases.dto;
 
-import by.javaguru.education.validation.DateRangeHolder;
+import by.javaguru.education.usecases.util.Periodic;
+import by.javaguru.education.validation.PeriodToAfterOrEqualToPeriodFromValidation;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
@@ -9,6 +10,7 @@ import java.time.LocalDate;
 import java.util.UUID;
 import lombok.Builder;
 
+@PeriodToAfterOrEqualToPeriodFromValidation
 @Builder
 public record EducationRequestDto(
         @NotBlank(message = "Name must not be blank") @Size(max = 30, message = "Name is too long, max 30 symbols") @Schema(defaultValue = "Ivan", description = "Employee name")
@@ -43,4 +45,4 @@ public record EducationRequestDto(
         String description,
 
         String certificateUrl)
-        implements DateRangeHolder {}
+        implements Periodic<LocalDate> {}
