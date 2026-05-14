@@ -1,11 +1,11 @@
 package by.javaguru.education.usecases.service;
 
-import by.javaguru.education.usecases.dto.AvailabilityRequestDto;
-import by.javaguru.education.usecases.dto.AvailabilityResponseDto;
+import by.javaguru.jdmik17.common.resources.ResourcesCheckCommand;
+import by.javaguru.jdmik17.common.resources.ResourcesCheckEvent;
 
 public interface ResourcesService {
 
-    AvailabilityResponseDto checkResources(AvailabilityRequestDto dto);
+    void checkResources(ResourcesCheckCommand command);
 
-    AvailabilityResponseDto createResourcesFallback(AvailabilityRequestDto dto, Throwable exception);
+    void processResourcesEvent(ResourcesCheckEvent event);
 }

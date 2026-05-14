@@ -1,11 +1,12 @@
 package by.javaguru.education;
 
+import by.javaguru.education.kafka.properties.BaseTopicProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.cloud.openfeign.EnableFeignClients;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 
 @SpringBootApplication
-@EnableFeignClients
+@EnableConfigurationProperties(BaseTopicProperties.class)
 public class EducationApplication {
     static void main(String[] args) {
         SpringApplication.run(EducationApplication.class, args);

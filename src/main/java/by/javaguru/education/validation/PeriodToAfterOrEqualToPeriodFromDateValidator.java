@@ -1,15 +1,14 @@
 package by.javaguru.education.validation;
 
-import by.javaguru.education.usecases.util.Periodic;
+import by.javaguru.education.api.dto.EducationRequestDto;
 import jakarta.validation.ConstraintValidator;
 import jakarta.validation.ConstraintValidatorContext;
-import java.time.LocalDate;
 
 public class PeriodToAfterOrEqualToPeriodFromDateValidator
-        implements ConstraintValidator<PeriodToAfterOrEqualToPeriodFromValidation, Periodic<LocalDate>> {
+        implements ConstraintValidator<PeriodToAfterOrEqualToPeriodFromValidation, EducationRequestDto> {
 
     @Override
-    public boolean isValid(Periodic<LocalDate> value, ConstraintValidatorContext context) {
+    public boolean isValid(EducationRequestDto value, ConstraintValidatorContext context) {
         if (value == null) return true;
 
         if (value.periodTo() != null && value.periodFrom() != null) {

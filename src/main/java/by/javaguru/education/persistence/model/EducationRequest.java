@@ -1,6 +1,6 @@
 package by.javaguru.education.persistence.model;
 
-import by.javaguru.education.persistence.util.RequestStatus;
+import by.javaguru.jdmik17.common.RequestStatus;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;

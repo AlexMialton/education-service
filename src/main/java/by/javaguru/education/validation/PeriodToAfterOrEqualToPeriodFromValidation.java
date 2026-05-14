@@ -12,11 +12,7 @@ import java.lang.annotation.Target;
 @Target({FIELD, PARAMETER, TYPE_USE})
 @Retention(RUNTIME)
 @Documented
-@Constraint(
-        validatedBy = {
-            PeriodToAfterOrEqualToPeriodFromYearValidator.class,
-            PeriodToAfterOrEqualToPeriodFromDateValidator.class
-        })
+@Constraint(validatedBy = PeriodToAfterOrEqualToPeriodFromDateValidator.class)
 public @interface PeriodToAfterOrEqualToPeriodFromValidation {
 
     String message() default "Field `periodTo` should be later than or equal to `periodFrom`";
