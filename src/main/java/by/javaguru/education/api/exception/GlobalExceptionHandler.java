@@ -1,14 +1,5 @@
 package by.javaguru.education.api.exception;
 
-import by.javaguru.education.api.exception.accounting.AccountingBadRequestException;
-import by.javaguru.education.api.exception.accounting.AccountingNotFoundException;
-import by.javaguru.education.api.exception.accounting.AccountingServerException;
-import by.javaguru.education.api.exception.profiler.ProfilerBadRequestException;
-import by.javaguru.education.api.exception.profiler.ProfilerNotFoundException;
-import by.javaguru.education.api.exception.profiler.ProfilerServerException;
-import by.javaguru.education.api.exception.resources.ResourcesBadRequestException;
-import by.javaguru.education.api.exception.resources.ResourcesNotFoundException;
-import by.javaguru.education.api.exception.resources.ResourcesServerException;
 import jakarta.validation.ConstraintViolationException;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -100,88 +91,11 @@ public class GlobalExceptionHandler {
                 ZonedDateTime.now().withZoneSameInstant(ZoneId.of(EUROPE_MINSK)));
     }
 
-    // --- EDUCATION SERVICE GROUP ---
-
-    @ExceptionHandler(EducationRequestNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ErrorResponse handleEducationRequestNotFoundException(EducationRequestNotFoundException exception) {
-        log.error("Education Request not found: {}", exception.getMessage());
+    @ExceptionHandler(NotFoundException.class)
+    public ErrorResponse handleNotFound(NotFoundException exception) {
         return new ErrorResponse(
                 HttpStatus.NOT_FOUND.value(),
                 exception.getMessage(),
                 ZonedDateTime.now().withZoneSameInstant(ZoneId.of(EUROPE_MINSK)));
-    }
-
-    // --- ACCOUNTING SERVICE GROUP ---
-
-    @ExceptionHandler(AccountingBadRequestException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handleAccountingBadRequestException(AccountingBadRequestException ex) {
-        log.warn("Invalid accounting request: {}", ex.getMessage());
-        return createResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
-    }
-
-    @ExceptionHandler(AccountingNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ErrorResponse handleAccountingNotFoundException(AccountingNotFoundException ex) {
-        log.warn("Accounting resource missing: {}", ex.getMessage());
-        return createResponse(HttpStatus.NOT_FOUND, ex.getMessage());
-    }
-
-    @ExceptionHandler(AccountingServerException.class)
-    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
-    public ErrorResponse handleAccountingServerException(AccountingServerException ex) {
-        log.error("Accounting Server Error: {}", ex.getMessage());
-        return createResponse(HttpStatus.SERVICE_UNAVAILABLE, "Accounting service is temporarily down");
-    }
-
-    // --- RESOURCES SERVICE GROUP ---
-
-    @ExceptionHandler(ResourcesBadRequestException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handleResourcesBadRequestException(ResourcesBadRequestException ex) {
-        log.warn("Invalid resources request: {}", ex.getMessage());
-        return createResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
-    }
-
-    @ExceptionHandler(ResourcesNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ErrorResponse handleResourcesNotFoundException(ResourcesNotFoundException ex) {
-        log.warn("Resources resource missing: {}", ex.getMessage());
-        return createResponse(HttpStatus.NOT_FOUND, ex.getMessage());
-    }
-
-    @ExceptionHandler(ResourcesServerException.class)
-    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
-    public ErrorResponse handleResourcesServerException(ResourcesServerException ex) {
-        log.error("Resources Server Error: {}", ex.getMessage());
-        return createResponse(HttpStatus.SERVICE_UNAVAILABLE, "Resources service is temporarily down");
-    }
-
-    // --- PROFILER SERVICE GROUP ---
-
-    @ExceptionHandler(ProfilerBadRequestException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ErrorResponse handleProfilerBadRequestException(ProfilerBadRequestException ex) {
-        log.warn("Invalid profiler request: {}", ex.getMessage());
-        return createResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
-    }
-
-    @ExceptionHandler(ProfilerNotFoundException.class)
-    @ResponseStatus(HttpStatus.NOT_FOUND)
-    public ErrorResponse handleProfilerNotFoundException(ProfilerNotFoundException ex) {
-        log.warn("Profiler resource missing: {}", ex.getMessage());
-        return createResponse(HttpStatus.BAD_REQUEST, ex.getMessage());
-    }
-
-    @ExceptionHandler(ProfilerServerException.class)
-    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
-    public ErrorResponse handleProfilerServerException(ProfilerServerException ex) {
-        log.error("Profiler Server Error: {}", ex.getMessage());
-        return createResponse(HttpStatus.SERVICE_UNAVAILABLE, "Profiler service is temporarily down");
-    }
-
-    private ErrorResponse createResponse(HttpStatus status, String message) {
-        return new ErrorResponse(status.value(), message, ZonedDateTime.now(ZoneId.of(EUROPE_MINSK)));
     }
 }

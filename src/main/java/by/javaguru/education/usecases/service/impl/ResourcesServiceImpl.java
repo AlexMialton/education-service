@@ -1,13 +1,17 @@
 package by.javaguru.education.usecases.service.impl;
 
-import by.javaguru.education.api.exception.resources.ResourcesBadRequestException;
-import by.javaguru.education.api.exception.resources.ResourcesNotFoundException;
-import by.javaguru.education.usecases.client.ResourcesClient;
-import by.javaguru.education.usecases.dto.AvailabilityRequestDto;
-import by.javaguru.education.usecases.dto.AvailabilityResponseDto;
+import by.javaguru.education.kafka.producer.BaseProducer;
+import by.javaguru.education.persistence.model.EducationRequest;
+import by.javaguru.education.persistence.repository.EducationRepository;
+import by.javaguru.education.usecases.mapper.EducationMapper;
+import by.javaguru.education.usecases.service.NotificationService;
 import by.javaguru.education.usecases.service.ResourcesService;
-import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
-import io.github.resilience4j.retry.annotation.Retry;
+import by.javaguru.jdmik17.common.RequestStatus;
+import by.javaguru.jdmik17.common.ServiceName;
+import by.javaguru.jdmik17.common.resources.ResourcesCheckCommand;
+import by.javaguru.jdmik17.common.resources.ResourcesCheckEvent;
+import by.javaguru.jdmik17.common.util.KafkaKeyUtils;
+import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -17,25 +21,48 @@ import org.springframework.stereotype.Service;
 @Slf4j
 public class ResourcesServiceImpl implements ResourcesService {
 
-    private final ResourcesClient resourcesClient;
+    private final BaseProducer<ResourcesCheckCommand> resourcesProducer;
+    private final EducationRepository educationRepository;
+    private final EducationMapper educationMapper;
+    private final NotificationService notificationService;
+
+    private static final String TYPE = ServiceName.EDUCATION.toString().toLowerCase(Locale.ROOT);
 
     @Override
-    @Retry(name = "resources-service")
-    @CircuitBreaker(name = "resources-service", fallbackMethod = "createResourcesFallback")
-    public AvailabilityResponseDto checkResources(AvailabilityRequestDto dto) {
-        var response = resourcesClient.checkResources(dto);
-        log.debug("Employee is available for the course period: {}", response.passed());
-        return response;
+    public void processResourcesEvent(ResourcesCheckEvent event) {
+
+        EducationRequest request =
+                educationRepository.findById(event.requestId()).orElse(null);
+
+        if (request == null) {
+            log.error("Education request not found for ID: {}", event.requestId());
+            return;
+        }
+
+        if (request.getStatus() != RequestStatus.BUDGET_ALLOCATED) {
+            log.warn("Resources check process has been already started for request: {}", event.requestId());
+            return;
+        }
+
+        if (event.passed()) {
+            request.setStatus(RequestStatus.APPROVED);
+            educationRepository.save(request);
+            notificationService.sendNotificationCommand(educationMapper.toNotificationCommand(request, TYPE));
+
+        } else {
+            log.warn("Resources check failed for request: {}", event.requestId());
+            request.setStatus(RequestStatus.RESOURCES_FAILED);
+            educationRepository.save(request);
+            notificationService.sendNotificationCommand(educationMapper.toNotificationCommand(request, TYPE));
+        }
     }
 
     @Override
-    public AvailabilityResponseDto createResourcesFallback(AvailabilityRequestDto dto, Throwable exception) {
-        if (exception instanceof ResourcesNotFoundException || exception instanceof ResourcesBadRequestException) {
-            throw (RuntimeException) exception;
-        }
+    public void checkResources(ResourcesCheckCommand command) {
 
-        // Otherwise, it's a server error or open circuit, so return availabilityPassed = false
-        log.warn("Fallback method called for checkResources {}", dto, exception);
-        return AvailabilityResponseDto.builder().passed(false).build();
+        String messageId = KafkaKeyUtils.buildKey(command.requestId(), TYPE);
+
+        resourcesProducer.sendCommand(messageId, command);
+        log.debug("Check resources command sent: {}", command);
     }
 }

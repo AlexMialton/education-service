@@ -1,11 +1,11 @@
 package by.javaguru.education.usecases.service;
 
-import by.javaguru.education.usecases.dto.BudgetRequestDto;
-import by.javaguru.education.usecases.dto.BudgetResponseDto;
+import by.javaguru.jdmik17.common.accounting.BudgetAllocationCommand;
+import by.javaguru.jdmik17.common.accounting.BudgetAllocationEvent;
 
 public interface AccountingService {
 
-    BudgetResponseDto allocateBudget(BudgetRequestDto allocationBudgetRequestDto);
+    void allocateBudget(BudgetAllocationCommand command);
 
-    BudgetResponseDto createAccountingFallback(BudgetRequestDto dto, Throwable exception);
+    void processAccountingEvent(BudgetAllocationEvent event);
 }
