@@ -14,6 +14,7 @@ import java.util.*;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -27,6 +28,10 @@ public class EducationServiceImpl implements EducationService {
     private static final String TYPE = ServiceName.EDUCATION.toString().toLowerCase(Locale.ROOT);
 
     @Override
+    @Transactional // Since we have 2 tx Managers in our project - JPA one and kafka one, we need to specify which one
+    // for the annotation to use.
+    // We can do it by adding (transactionalManager="transactionalManager (Bean name)") to the annotation
+    // or making the JpaTransactionManager @Primary in the configuration class
     public EducationCreateRequestEvent create(EducationRequestDto dto) {
 
         EducationRequest newRequest = requestMapper.toEntity(dto);
@@ -51,6 +56,7 @@ public class EducationServiceImpl implements EducationService {
     }
 
     @Override
+    @Transactional
     public EducationCreateRequestEvent updateStatus(Long id, StatusUpdateDto dto) {
 
         EducationRequest request =
