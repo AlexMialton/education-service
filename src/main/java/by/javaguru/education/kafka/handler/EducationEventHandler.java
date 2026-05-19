@@ -26,7 +26,6 @@ public class EducationEventHandler {
     public void handleAllocateBudgetEvent(
             @Payload BudgetAllocationEvent event, @Header(KafkaHeaders.RECEIVED_KEY) String messageKey) {
         log.info("Received AccountingAllocateBudgetEvent with key: {}", messageKey);
-
         accountingService.processAccountingEvent(event);
         log.info("Processed AccountingAllocateBudgetEvent with key: {}", messageKey);
     }
@@ -35,7 +34,6 @@ public class EducationEventHandler {
     public void handleCheckResourcesEvent(
             @Payload ResourcesCheckEvent event, @Header(KafkaHeaders.RECEIVED_KEY) String messageKey) {
         log.info("Received ResourcesCheckEvent with key: {}", messageKey);
-
         resourcesService.processResourcesEvent(event);
         log.info("Processed ResourcesCheckEvent with key: {}", messageKey);
     }

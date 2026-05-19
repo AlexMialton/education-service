@@ -1,5 +1,6 @@
 package by.javaguru.education.usecases.service.impl;
 
+import by.javaguru.education.api.exception.NotFoundException;
 import by.javaguru.education.kafka.producer.BaseProducer;
 import by.javaguru.education.persistence.model.EducationRequest;
 import by.javaguru.education.persistence.repository.EducationRepository;
@@ -16,6 +17,7 @@ import java.util.Locale;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 @RequiredArgsConstructor
@@ -31,15 +33,13 @@ public class AccountingServiceImpl implements AccountingService {
     private static final String TYPE = ServiceName.EDUCATION.toString().toLowerCase(Locale.ROOT);
 
     @Override
+    @Transactional
     public void processAccountingEvent(BudgetAllocationEvent event) {
 
-        EducationRequest request =
-                educationRepository.findById(event.requestId()).orElse(null);
+        EducationRequest request = educationRepository
+                .findById(event.requestId())
+                .orElseThrow(() -> new NotFoundException("Request not found for ID: " + event.requestId()));
 
-        if (request == null) {
-            log.error("Education request not found for ID: {}", event.requestId());
-            return;
-        }
         // Idempotency: with status == CREATED we make sure it's the first time the message got to the consumer, and it
         // hasn't been processed yet.
         // This way no messages will be processed twice

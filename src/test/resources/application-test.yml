@@ -1,9 +1,47 @@
 spring:
   application:
     name: education-service
-  datasource:
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
-    url: ${DB_URL}
-  liquibase:
-    change-log: classpath:db.changelog/changelog.xml
+
+  kafka:
+    consumer:
+      auto-offset-reset: earliest
+      group-id: jdmik17-${spring.application.name}-consumer-group
+      isolation-level: read_committed
+    properties:
+      spring.json.trusted.packages: by.javaguru.jdmik17.common.*
+    producer:
+      transaction-id-prefix: test-tx-
+      acks: all
+      compression-type: lz4
+      batch-size: 65536
+      properties:
+        max.in.flight.requests.per.connection: 5
+        linger.ms: 100
+        delivery.timeout.ms: 20_000
+        request.timeout.ms: 4_500
+        retry.backoff.ms: 500
+        enable.idempotence: true
+
+app:
+  kafka-topics:
+    education-topic:
+      name: jdmik17.education.inbox
+      partitions: 3
+      replicas: 1
+      min-in-sync-replicas: 1
+    accounting-topic:
+      name: jdmik17.accounting.allocate
+      partitions: 3
+      replicas: 1
+      min-in-sync-replicas: 1
+    resources-topic:
+      name: jdmik17.resources.check
+      partitions: 3
+      replicas: 1
+      min-in-sync-replicas: 1
+    notification-topic:
+      name: jdmik17.notification
+      partitions: 3
+      replicas: 1
+      min-in-sync-replicas: 1
+

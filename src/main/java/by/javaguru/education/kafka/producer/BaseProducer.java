@@ -1,9 +1,11 @@
 package by.javaguru.education.kafka.producer;
 
 import io.micrometer.core.instrument.MeterRegistry;
+import java.util.concurrent.CompletableFuture;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.core.KafkaTemplate;
+import org.springframework.kafka.support.SendResult;
 
 @Slf4j
 @RequiredArgsConstructor
@@ -16,10 +18,10 @@ public abstract class BaseProducer<T> {
 
     protected abstract String getCommandLabel();
 
-    public void sendCommand(String messageId, T command) {
+    public CompletableFuture<SendResult<String, Object>> sendCommand(String messageId, T command) {
         log.info("Sending {} with data: {}", getCommandLabel(), command);
 
-        kafkaTemplate.send(getTopicName(), messageId, command).whenComplete((result, ex) -> {
+        return kafkaTemplate.send(getTopicName(), messageId, command).whenComplete((result, ex) -> {
             if (ex == null) {
                 log.info(
                         "{} sent to partition: {}",
