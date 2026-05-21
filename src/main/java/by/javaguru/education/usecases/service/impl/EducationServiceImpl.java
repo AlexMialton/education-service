@@ -1,8 +1,10 @@
 package by.javaguru.education.usecases.service.impl;
 
+import by.javaguru.education.api.dto.CvUpdateDto;
 import by.javaguru.education.api.dto.EducationRequestDto;
 import by.javaguru.education.api.dto.StatusUpdateDto;
 import by.javaguru.education.api.exception.NotFoundException;
+import by.javaguru.education.outbox.OutboxService;
 import by.javaguru.education.persistence.model.EducationRequest;
 import by.javaguru.education.persistence.repository.EducationRepository;
 import by.javaguru.education.usecases.mapper.EducationMapper;
@@ -21,28 +23,25 @@ import org.springframework.transaction.annotation.Transactional;
 @Slf4j
 public class EducationServiceImpl implements EducationService {
 
-    private final AccountingService accountingService;
     private final EducationRepository repository;
-    private final EducationMapper requestMapper;
+    private final EducationMapper educationMapper;
+    private final OutboxService outboxService;
 
-    private static final String TYPE = ServiceName.EDUCATION.toString().toLowerCase(Locale.ROOT);
+    private static final String TYPE = ServiceName.EDUCATION.name();
 
     @Override
-    @Transactional // Since we have 2 tx Managers in our project - JPA one and kafka one, we need to specify which one
-    // for the annotation to use.
-    // We can do it by adding (transactionalManager="transactionalManager (Bean name)") to the annotation
-    // or making the JpaTransactionManager @Primary in the configuration class
+    @Transactional // No Kafka transactions, just saving data to two tables - one for requests and one for outbox
     public EducationCreateRequestEvent create(EducationRequestDto dto) {
 
-        EducationRequest newRequest = requestMapper.toEntity(dto);
+        EducationRequest newRequest = educationMapper.toEntity(dto);
         newRequest.setStatus(RequestStatus.CREATED);
 
         repository.save(newRequest);
         log.debug("The request with the Id {} was saved", newRequest.getId());
 
-        accountingService.allocateBudget(requestMapper.toAccountingCommand(newRequest, TYPE));
+        outboxService.create(educationMapper.toAccountingCommand(newRequest, TYPE), ServiceName.ACCOUNTING);
 
-        return requestMapper.toEvent(newRequest);
+        return educationMapper.toEvent(newRequest);
     }
 
     @Override
@@ -52,11 +51,10 @@ public class EducationServiceImpl implements EducationService {
         EducationRequest request =
                 repository.findById(id).orElseThrow(() -> new NotFoundException("Request not found for ID: " + id));
 
-        return requestMapper.toEvent(request);
+        return educationMapper.toEvent(request);
     }
 
     @Override
-    @Transactional
     public EducationCreateRequestEvent updateStatus(Long id, StatusUpdateDto dto) {
 
         EducationRequest request =
@@ -66,6 +64,15 @@ public class EducationServiceImpl implements EducationService {
         repository.save(request);
         log.debug("Request status was successfully updated to {}", dto.status());
 
-        return requestMapper.toEvent(request);
+        return educationMapper.toEvent(request);
+    }
+
+    @Override
+    public CvUpdateDto updateCv(UUID uuid, CvUpdateDto dto) {
+
+        outboxService.create(educationMapper.toProfilerCommand(dto), ServiceName.PROFILER);
+        log.debug("Requested CV update for UUID: {}", uuid);
+
+        return dto;
     }
 }

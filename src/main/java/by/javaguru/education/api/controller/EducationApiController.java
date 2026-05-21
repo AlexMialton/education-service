@@ -1,5 +1,6 @@
 package by.javaguru.education.api.controller;
 
+import by.javaguru.education.api.dto.CvUpdateDto;
 import by.javaguru.education.api.dto.EducationRequestDto;
 import by.javaguru.education.api.dto.StatusUpdateDto;
 import by.javaguru.education.usecases.service.EducationService;
@@ -8,6 +9,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -57,6 +59,18 @@ public class EducationApiController {
 
         log.debug("Updating Request with id {} by the status: {} ", requestId, dto);
         var response = educationService.updateStatus(requestId, dto);
+
+        return new ResponseEntity<>(response, HttpStatus.OK);
+    }
+
+    @PostMapping("/api/v1/cvs/{cvUuid}/education")
+    @ApiResponse(responseCode = "200", description = "CV updated")
+    @ApiResponse(responseCode = "404", description = "CV not updated")
+    @Operation(summary = "Update CV", description = "Update CV by uuid")
+    public ResponseEntity<CvUpdateDto> update(@PathVariable UUID cvUuid, @RequestBody @Valid CvUpdateDto dto) {
+
+        log.debug("Updating CV with uuid {} by data: {} ", cvUuid, dto);
+        var response = educationService.updateCv(cvUuid, dto);
 
         return new ResponseEntity<>(response, HttpStatus.OK);
     }

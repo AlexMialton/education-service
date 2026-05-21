@@ -4,5 +4,5 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@ConfigurationProperties("app.kafka-topics.accounting-topic")
-public class AccountingTopicProperties extends BaseTopicProperties {}
+@ConfigurationProperties("app.kafka-topics.outbox-topic")
+public class OutboxTopicProperties extends BaseTopicProperties {}

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+                   xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+                   xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                   https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
+
+    <changeSet id="EDU20260401-002-1" author="a.mialton">
+        <comment>Creating outbox table</comment>
+        <createTable tableName="outbox">
+            <column autoIncrement="true" name="id" type="BIGSERIAL">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="payload" type="JSONB">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="target_service_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="status_change_time" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="fail_count" type="INTEGER">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+    <changeSet id="EDU20260401-002-2" author="a.mialton">
+        <comment>Add constraint for outbox status</comment>
+        <sql>
+            ALTER TABLE outbox
+                ADD CONSTRAINT status_check
+                    CHECK (status IN ('NEW',
+                                      'FAILED',
+                                      'PENDING',
+                                      'PROCESSED',
+                                      'WRONG'));
+        </sql>
+    </changeSet>
+
+    <changeSet id="EDU20260401-002-3" author="a.mialton">
+        <comment>Add constraint for outbox type</comment>
+        <sql>
+            ALTER TABLE outbox
+                ADD CONSTRAINT type_check
+                    CHECK (target_service_type IN ('ACCOUNTING',
+                                                  'NOTIFICATION',
+                                                  'RESOURCES',
+                                                  'PROFILER'));
+        </sql>
+    </changeSet>
+
+    <changeSet id="EDU20260401-002-4" author="a.mialton">
+        <comment>Creating shedLock table</comment>
+        <createTable tableName="shedlock">
+            <column name="name" type="VARCHAR(64)">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="lock_until" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="locked_at" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="locked_by" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+    </changeSet>
+
+</databaseChangeLog>

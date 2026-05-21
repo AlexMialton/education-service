@@ -22,12 +22,7 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 @ActiveProfiles("test")
 @EmbeddedKafka
 @SpringJUnitConfig
-@EnableConfigurationProperties({
-    EducationTopicProperties.class,
-    AccountingTopicProperties.class,
-    ResourcesTopicProperties.class,
-    NotificationTopicProperties.class
-})
+@EnableConfigurationProperties({EducationTopicProperties.class, OutboxTopicProperties.class})
 @DirtiesContext // create a new context for each test method
 @ContextConfiguration(
         classes = {KafkaAutoConfiguration.class, KafkaConfig.class, PropertyPlaceholderAutoConfiguration.class},

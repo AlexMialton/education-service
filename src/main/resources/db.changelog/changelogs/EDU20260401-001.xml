@@ -4,8 +4,8 @@
                    xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
                    https://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
-    <changeSet id="EDU20250101-004-1" author="a.mialton">
-        <comment>Creating table for countries list</comment>
+    <changeSet id="EDU20250101-001-1" author="a.mialton">
+        <comment>Creating table with education requests</comment>
         <createTable tableName="education_requests">
             <column autoIncrement="true" name="id" type="BIGSERIAL">
                 <constraints nullable="false" primaryKey="true"/>
@@ -42,7 +42,7 @@
         </createTable>
     </changeSet>
 
-    <changeSet id="EDU20260401-004-3" author="a.mialton">
+    <changeSet id="EDU20260401-001-2" author="a.mialton">
         <comment>Add constraint for education request status</comment>
         <sql>
             ALTER TABLE education_requests
