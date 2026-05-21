@@ -6,11 +6,9 @@ spring:
     consumer:
       auto-offset-reset: earliest
       group-id: jdmik17-${spring.application.name}-consumer-group
-      isolation-level: read_committed
     properties:
       spring.json.trusted.packages: by.javaguru.jdmik17.common.*
     producer:
-      transaction-id-prefix: test-tx-
       acks: all
       compression-type: lz4
       batch-size: 65536
@@ -24,23 +22,13 @@ spring:
 
 app:
   kafka-topics:
+    outbox-topic:
+      name: jdmik17.outbox.topic
+      partitions: 3
+      replicas: 1
+      min-in-sync-replicas: 1
     education-topic:
       name: jdmik17.education.inbox
-      partitions: 3
-      replicas: 1
-      min-in-sync-replicas: 1
-    accounting-topic:
-      name: jdmik17.accounting.allocate
-      partitions: 3
-      replicas: 1
-      min-in-sync-replicas: 1
-    resources-topic:
-      name: jdmik17.resources.check
-      partitions: 3
-      replicas: 1
-      min-in-sync-replicas: 1
-    notification-topic:
-      name: jdmik17.notification
       partitions: 3
       replicas: 1
       min-in-sync-replicas: 1

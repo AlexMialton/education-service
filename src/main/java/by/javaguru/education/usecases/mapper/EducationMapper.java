@@ -1,10 +1,12 @@
 package by.javaguru.education.usecases.mapper;
 
+import by.javaguru.education.api.dto.CvUpdateDto;
 import by.javaguru.education.api.dto.EducationRequestDto;
 import by.javaguru.education.persistence.model.EducationRequest;
 import by.javaguru.jdmik17.common.accounting.BudgetAllocationCommand;
 import by.javaguru.jdmik17.common.education.EducationCreateRequestEvent;
 import by.javaguru.jdmik17.common.notification.NotificationCommand;
+import by.javaguru.jdmik17.common.profiler.ProfilerUpdateEducationCommand;
 import by.javaguru.jdmik17.common.resources.ResourcesCheckCommand;
 import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
@@ -30,4 +32,8 @@ public interface EducationMapper {
     @Mapping(target = "type", source = "type")
     @Mapping(target = "requestId", source = "request.id")
     BudgetAllocationCommand toAccountingCommand(EducationRequest request, String type);
+
+    @Mapping(target = "mainEducations", source = "dto.mainEducations")
+    @Mapping(target = "courses", source = "dto.courses")
+    ProfilerUpdateEducationCommand toProfilerCommand(CvUpdateDto dto);
 }

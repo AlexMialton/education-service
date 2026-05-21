@@ -10,6 +10,7 @@ import by.javaguru.education.kafka.handler.EducationEventHandler;
 import by.javaguru.education.usecases.service.AccountingService;
 import by.javaguru.education.usecases.service.ResourcesService;
 import by.javaguru.jdmik17.common.accounting.BudgetAllocationEvent;
+import by.javaguru.jdmik17.common.util.KafkaKeyUtils;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.util.List;
@@ -54,16 +55,17 @@ public class EducationEventHandlerIntegrationTest {
 
     @Test
     void educationEventHandler_should_be_called_when_AllocationBudgetEvent_is_sent_to_inbox_topic() {
+
         // given
         var event = BudgetAllocationEvent.builder()
                 .withRequestId(1L)
                 .withId(2L)
                 .withAllocated(true)
                 .build();
-        String messageKey = String.valueOf(event.requestId());
+        String messageKey = KafkaKeyUtils.buildKey(event.requestId(), "accounting");
 
         // when
-        kafkaTemplate.executeInTransaction(operations -> operations.send(educationTopic, messageKey, event));
+        kafkaTemplate.send(educationTopic, messageKey, event);
 
         // then
         Awaitility.await() // wait until the message sent from the kafkaTemplate has reached the inbox topic
@@ -74,6 +76,7 @@ public class EducationEventHandlerIntegrationTest {
                             verify(educationEventHandler, times(1)).handleAllocateBudgetEvent(event, messageKey);
                             verify(accountingService, times(1)).processAccountingEvent(event);
                         });
+
         checkIfMessageIsNotInDltTopic(educationTopic + ".DLT");
     }
 

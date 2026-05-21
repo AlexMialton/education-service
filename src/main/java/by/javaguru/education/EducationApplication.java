@@ -8,7 +8,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 @SpringBootApplication
 @EnableConfigurationProperties(BaseTopicProperties.class)
 public class EducationApplication {
-    static void main(String[] args) {
+    public static void main(String[] args) {
         SpringApplication.run(EducationApplication.class, args);
     }
 }
