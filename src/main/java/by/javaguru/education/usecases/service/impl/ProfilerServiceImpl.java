@@ -37,6 +37,9 @@ public class ProfilerServiceImpl implements ProfilerService {
             return;
         }
 
+        request.setStatus(RequestStatus.FINISHED);
+        repository.save(request);
+
         outboxService.create(educationMapper.toNotificationCommand(request, TYPE), ServiceName.NOTIFICATION);
     }
 }
