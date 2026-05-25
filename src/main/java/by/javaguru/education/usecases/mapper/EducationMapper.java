@@ -5,7 +5,7 @@ import by.javaguru.education.persistence.model.EducationRequest;
 import by.javaguru.jdmik17.common.accounting.BudgetAllocationCommand;
 import by.javaguru.jdmik17.common.education.EducationCreateRequestEvent;
 import by.javaguru.jdmik17.common.notification.NotificationCommand;
-import by.javaguru.jdmik17.common.profiler.EducationUpdateCommand;
+import by.javaguru.jdmik17.common.profiler.ProfilerUpdateEducationCommand;
 import by.javaguru.jdmik17.common.resources.ResourcesCheckCommand;
 import org.mapstruct.Builder;
 import org.mapstruct.Mapper;
@@ -35,5 +35,5 @@ public interface EducationMapper {
     @Mapping(target = "type", source = "type")
     @Mapping(target = "requestId", source = "request.id")
     @Mapping(target = "presentTime", source = "presentTime")
-    EducationUpdateCommand toProfilerCommand(EducationRequest request, String type, boolean presentTime);
+    ProfilerUpdateEducationCommand toProfilerCommand(EducationRequest request, String type, boolean presentTime);
 }

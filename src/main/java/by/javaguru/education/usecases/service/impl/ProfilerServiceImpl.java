@@ -7,7 +7,7 @@ import by.javaguru.education.usecases.mapper.EducationMapper;
 import by.javaguru.education.usecases.service.ProfilerService;
 import by.javaguru.jdmik17.common.RequestStatus;
 import by.javaguru.jdmik17.common.ServiceName;
-import by.javaguru.jdmik17.common.profiler.EducationUpdateEvent;
+import by.javaguru.jdmik17.common.profiler.ProfilerUpdateEducationEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -26,7 +26,7 @@ public class ProfilerServiceImpl implements ProfilerService {
 
     @Transactional
     @Override
-    public void processProfilerEvent(EducationUpdateEvent event) {
+    public void processProfilerEvent(ProfilerUpdateEducationEvent event) {
 
         var request = repository
                 .findById(event.requestId())
