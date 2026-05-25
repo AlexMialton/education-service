@@ -8,6 +8,7 @@ import static org.mockito.Mockito.verify;
 import annotations.KafkaIntegrationTest;
 import by.javaguru.education.kafka.handler.EducationEventHandler;
 import by.javaguru.education.usecases.service.AccountingService;
+import by.javaguru.education.usecases.service.ProfilerService;
 import by.javaguru.education.usecases.service.ResourcesService;
 import by.javaguru.jdmik17.common.accounting.BudgetAllocationEvent;
 import by.javaguru.jdmik17.common.util.KafkaKeyUtils;
@@ -46,6 +47,9 @@ public class EducationEventHandlerIntegrationTest {
 
     @MockitoBean // this one just creates a mock of the bean
     private AccountingService accountingService;
+
+    @MockitoBean
+    private ProfilerService profilerService;
 
     @MockitoBean
     private ResourcesService resourcesService;

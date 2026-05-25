@@ -1,8 +1,10 @@
 package by.javaguru.education.kafka.handler;
 
 import by.javaguru.education.usecases.service.AccountingService;
+import by.javaguru.education.usecases.service.ProfilerService;
 import by.javaguru.education.usecases.service.ResourcesService;
 import by.javaguru.jdmik17.common.accounting.BudgetAllocationEvent;
+import by.javaguru.jdmik17.common.profiler.EducationUpdateEvent;
 import by.javaguru.jdmik17.common.resources.ResourcesCheckEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -21,6 +23,7 @@ public class EducationEventHandler {
 
     private final AccountingService accountingService;
     private final ResourcesService resourcesService;
+    private final ProfilerService profilerService;
 
     @KafkaHandler
     public void handleAllocateBudgetEvent(
@@ -36,5 +39,13 @@ public class EducationEventHandler {
         log.info("Received ResourcesCheckEvent with key: {}", messageKey);
         resourcesService.processResourcesEvent(event);
         log.info("Processed ResourcesCheckEvent with key: {}", messageKey);
+    }
+
+    @KafkaHandler
+    public void handleUpdateCvEvent(
+            @Payload EducationUpdateEvent event, @Header(KafkaHeaders.RECEIVED_KEY) String messageKey) {
+        log.info("Received EducationUpdateEvent with key: {}", messageKey);
+        profilerService.processProfilerEvent(event);
+        log.info("Processed EducationUpdateEvent with key: {}", messageKey);
     }
 }

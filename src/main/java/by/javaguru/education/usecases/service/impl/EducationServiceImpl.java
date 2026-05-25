@@ -1,6 +1,5 @@
 package by.javaguru.education.usecases.service.impl;
 
-import by.javaguru.education.api.dto.CvUpdateDto;
 import by.javaguru.education.api.dto.EducationRequestDto;
 import by.javaguru.education.api.dto.StatusUpdateDto;
 import by.javaguru.education.api.exception.NotFoundException;
@@ -12,7 +11,7 @@ import by.javaguru.education.usecases.service.*;
 import by.javaguru.jdmik17.common.RequestStatus;
 import by.javaguru.jdmik17.common.ServiceName;
 import by.javaguru.jdmik17.common.education.EducationCreateRequestEvent;
-import java.util.*;
+import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -41,7 +40,7 @@ public class EducationServiceImpl implements EducationService {
 
         outboxService.create(educationMapper.toAccountingCommand(newRequest, TYPE), ServiceName.ACCOUNTING);
 
-        return educationMapper.toEvent(newRequest);
+        return educationMapper.toCreateEvent(newRequest);
     }
 
     @Override
@@ -51,11 +50,11 @@ public class EducationServiceImpl implements EducationService {
         EducationRequest request =
                 repository.findById(id).orElseThrow(() -> new NotFoundException("Request not found for ID: " + id));
 
-        return educationMapper.toEvent(request);
+        return educationMapper.toCreateEvent(request);
     }
 
     @Override
-    public EducationCreateRequestEvent updateStatus(Long id, StatusUpdateDto dto) {
+    public void updateStatus(Long id, StatusUpdateDto dto) {
 
         EducationRequest request =
                 repository.findById(id).orElseThrow(() -> new NotFoundException("Request not found for ID: " + id));
@@ -64,15 +63,13 @@ public class EducationServiceImpl implements EducationService {
         repository.save(request);
         log.debug("Request status was successfully updated to {}", dto.status());
 
-        return educationMapper.toEvent(request);
+        if (dto.status() == RequestStatus.SUCCESS) {
+            outboxService.create(
+                    educationMapper.toProfilerCommand(request, TYPE, isPresentTime(request)), ServiceName.PROFILER);
+        }
     }
 
-    @Override
-    public CvUpdateDto updateCv(UUID uuid, CvUpdateDto dto) {
-
-        outboxService.create(educationMapper.toProfilerCommand(dto), ServiceName.PROFILER);
-        log.debug("Requested CV update for UUID: {}", uuid);
-
-        return dto;
+    private boolean isPresentTime(EducationRequest request) {
+        return request.getPeriodFrom().getDayOfYear() == LocalDate.now().getDayOfYear();
     }
 }

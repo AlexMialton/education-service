@@ -27,7 +27,7 @@
 
 	<dependencies>
 
-		<!--		Common-->
+	<!--		Common-->
 
 		<dependency>
 			<groupId>by.javaguru.jdmik17</groupId>
@@ -35,7 +35,7 @@
 			<version>1.0.0</version>
 		</dependency>
 
-		<!--		Web-->
+	<!--		Web-->
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
@@ -106,14 +106,14 @@
 			<version>${org.projectlombok.mapstruct.binding}</version>
 		</dependency>
 
-		<!--		Jackson-->
+	<!--		Jackson-->
 
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-jackson</artifactId>
 		</dependency>
 
-		<!--		ShedLock-->
+	<!--		ShedLock-->
 
 		<dependency>
 			<groupId>net.javacrumbs.shedlock</groupId>
