@@ -13,7 +13,8 @@ import org.mapstruct.MappingConstants;
 public interface EducationMapper {
 
     @Mapping(target = "status", source = "status")
-    EducationRequestCreatedEvent toEducationRequestCreatedEvent(EducationRequest entity);
+    @Mapping(target = "type", source = "type")
+    EducationRequestCreatedEvent toEducationRequestCreatedEvent(EducationRequest entity, String type, String status);
 
     EducationRequest toEntity(EducationRequestDto dto);
 

@@ -9,5 +9,5 @@ public interface EducationService {
 
     EducationRequestCreatedEvent getEducationRequest(Long id);
 
-    void handleCommand(Long id, Object command);
+    void updateStatus(Long id, Object payload);
 }

@@ -55,7 +55,7 @@ public class EducationApiController {
     public ResponseEntity<String> updateStatus(@PathVariable Long requestId, @RequestBody @Valid StatusUpdateDto dto) {
 
         log.debug("Updating Request with id {} by the status: {} ", requestId, dto);
-        educationService.handleCommand(requestId, dto);
+        educationService.updateStatus(requestId, dto);
 
         return new ResponseEntity<>(dto.status().name(), HttpStatus.OK);
     }

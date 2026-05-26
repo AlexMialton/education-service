@@ -2,8 +2,7 @@ package by.javaguru.education.kafka.handler;
 
 import by.javaguru.education.usecases.service.EducationService;
 import by.javaguru.jdmik17.common.RequestStatus;
-import by.javaguru.jdmik17.common.education.EducationApproveRequestCommand;
-import by.javaguru.jdmik17.common.education.EducationRejectRequestCommand;
+import by.javaguru.jdmik17.common.education.interfaces.StatusUpdateCommand;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaHandler;
@@ -22,27 +21,14 @@ public class EducationCommandHandler {
     private final EducationService educationService;
 
     @KafkaHandler
-    public void handleApproveRequest(
-            @Payload EducationApproveRequestCommand command, @Header(KafkaHeaders.RECEIVED_KEY) String messageKey) {
+    public void handleCommand(
+            @Payload StatusUpdateCommand command, @Header(KafkaHeaders.RECEIVED_KEY) String messageKey) {
         log.info(
-                "Received EducationApproveRequestCommand with key: {}, requestId: {}", messageKey, command.requestId());
-        educationService.handleCommand(command.requestId(), RequestStatus.APPROVED);
-        log.info("Processed EducationApproveRequestCommand for requestId: {}", command.requestId());
-    }
-
-    @KafkaHandler
-    public void handleRejectRequest(
-            @Payload EducationRejectRequestCommand command, @Header(KafkaHeaders.RECEIVED_KEY) String messageKey) {
-        log.info("Received EducationRejectRequestCommand with key: {}, requestId: {}", messageKey, command.requestId());
-        educationService.handleCommand(command.requestId(), RequestStatus.REJECTED);
-        log.info("Processed EducationRejectRequestCommand for requestId: {}", command.requestId());
-    }
-
-    @KafkaHandler
-    public void handleFinishRequest(
-            @Payload EducationRejectRequestCommand command, @Header(KafkaHeaders.RECEIVED_KEY) String messageKey) {
-        log.info("Received EducationFinishRequestCommand with key: {}, requestId: {}", messageKey, command.requestId());
-        educationService.handleCommand(command.requestId(), RequestStatus.FINISHED);
-        log.info("Processed EducationFinishRequestCommand for requestId: {}", command.requestId());
+                "Received {} with key: {}, requestId: {}",
+                command.getClass().getSimpleName(),
+                messageKey,
+                command.requestId());
+        educationService.updateStatus(command.requestId(), RequestStatus.APPROVED);
+        log.info("Processed {}} for requestId: {}", command.getClass().getSimpleName(), command.requestId());
     }
 }

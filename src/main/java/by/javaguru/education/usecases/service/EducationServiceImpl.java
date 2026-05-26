@@ -40,7 +40,7 @@ public class EducationServiceImpl implements EducationService {
         repository.save(newRequest);
         log.debug("The request with the Id {} was saved", newRequest.getId());
 
-        var event = educationMapper.toEducationRequestCreatedEvent(newRequest);
+        var event = educationMapper.toEducationRequestCreatedEvent(newRequest, TYPE, RequestStatus.CREATED.name());
         outboxService.create(event, ServiceName.SAGA);
 
         return event;
@@ -53,12 +53,13 @@ public class EducationServiceImpl implements EducationService {
         EducationRequest request =
                 repository.findById(id).orElseThrow(() -> new NotFoundException("Request not found for ID: " + id));
 
-        return educationMapper.toEducationRequestCreatedEvent(request);
+        return educationMapper.toEducationRequestCreatedEvent(
+                request, TYPE, request.getStatus().name());
     }
 
     @Override
     @Transactional
-    public void handleCommand(Long id, Object payload) {
+    public void updateStatus(Long id, Object payload) {
         EducationRequest request = getRequest(id);
 
         switch (payload) {
