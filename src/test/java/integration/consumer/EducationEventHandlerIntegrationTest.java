@@ -6,11 +6,10 @@ import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 
 import annotations.KafkaIntegrationTest;
-import by.javaguru.education.kafka.handler.EducationEventHandler;
-import by.javaguru.education.usecases.service.AccountingService;
-import by.javaguru.education.usecases.service.ProfilerService;
-import by.javaguru.education.usecases.service.ResourcesService;
-import by.javaguru.jdmik17.common.accounting.BudgetAllocationEvent;
+import by.javaguru.education.kafka.handler.EducationCommandHandler;
+import by.javaguru.education.usecases.service.EducationServiceImpl;
+import by.javaguru.jdmik17.common.RequestStatus;
+import by.javaguru.jdmik17.common.education.EducationApproveRequestCommand;
 import by.javaguru.jdmik17.common.util.KafkaKeyUtils;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
@@ -26,7 +25,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.testcontainers.shaded.org.awaitility.Awaitility;
 
-@Import(EducationEventHandler.class)
+@Import(EducationCommandHandler.class)
 @KafkaIntegrationTest
 public class EducationEventHandlerIntegrationTest {
 
@@ -43,33 +42,23 @@ public class EducationEventHandlerIntegrationTest {
     private ConsumerFactory<String, Object> consumerFactory;
 
     @MockitoSpyBean // monitors the actual bean and can give us the information about the calls etc.
-    private EducationEventHandler educationEventHandler;
+    private EducationCommandHandler educationCommandHandler;
 
     @MockitoBean // this one just creates a mock of the bean
-    private AccountingService accountingService;
-
-    @MockitoBean
-    private ProfilerService profilerService;
-
-    @MockitoBean
-    private ResourcesService resourcesService;
+    private EducationServiceImpl educationService;
 
     @MockitoBean(answers = RETURNS_DEEP_STUBS)
     private MeterRegistry meterRegistry;
 
     @Test
-    void educationEventHandler_should_be_called_when_AllocationBudgetEvent_is_sent_to_inbox_topic() {
+    void educationCommandHandler_should_be_called_when_EducationApproveRequestCommand_is_sent_to_inbox_topic() {
 
         // given
-        var event = BudgetAllocationEvent.builder()
-                .withRequestId(1L)
-                .withId(2L)
-                .withAllocated(true)
-                .build();
-        String messageKey = KafkaKeyUtils.buildKey(event.requestId(), "accounting");
+        var command = EducationApproveRequestCommand.builder().withRequestId(1L).build();
+        String messageKey = KafkaKeyUtils.buildKey(command.requestId(), "saga");
 
         // when
-        kafkaTemplate.send(educationTopic, messageKey, event);
+        kafkaTemplate.send(educationTopic, messageKey, command);
 
         // then
         Awaitility.await() // wait until the message sent from the kafkaTemplate has reached the inbox topic
@@ -77,11 +66,12 @@ public class EducationEventHandlerIntegrationTest {
                 .pollInterval(Duration.ofMillis(POLLING_INTERVAL_MS))
                 .untilAsserted(
                         () -> { // wait until a certain event happens, but maximum 5 sec
-                            verify(educationEventHandler, times(1)).handleAllocateBudgetEvent(event, messageKey);
-                            verify(accountingService, times(1)).processAccountingEvent(event);
+                            verify(educationCommandHandler, times(1)).handleApproveRequest(command, messageKey);
+                            verify(educationService, times(1))
+                                    .handleCommand(command.requestId(), RequestStatus.APPROVED);
                         });
 
-        checkIfMessageIsNotInDltTopic(educationTopic + ".DLT");
+        checkIfMessageIsNotInDltTopic(educationTopic + "-DLT");
     }
 
     private void checkIfMessageIsNotInDltTopic(String topic) {

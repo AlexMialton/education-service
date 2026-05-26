@@ -30,7 +30,7 @@ public class KafkaConfig {
     public static final int BACKOFF_INTERVAL = 500;
     public static final int BACKOFF_ATTEMPTS = 5;
 
-    public static final String DLT_SUFFIX = ".DLT";
+    public static final String DLT_SUFFIX = "-DLT";
 
     // PRODUCER CONFIGURATION
 

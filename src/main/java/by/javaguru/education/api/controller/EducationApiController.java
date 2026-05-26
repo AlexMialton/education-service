@@ -3,7 +3,7 @@ package by.javaguru.education.api.controller;
 import by.javaguru.education.api.dto.EducationRequestDto;
 import by.javaguru.education.api.dto.StatusUpdateDto;
 import by.javaguru.education.usecases.service.EducationService;
-import by.javaguru.jdmik17.common.education.EducationCreateRequestEvent;
+import by.javaguru.jdmik17.common.education.EducationRequestCreatedEvent;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -27,7 +27,7 @@ public class EducationApiController {
     @ApiResponse(responseCode = "201", description = "Request successfully created")
     @ApiResponse(responseCode = "400", description = "Invalid input data")
     @Operation(summary = "Save EducationRequest")
-    public ResponseEntity<EducationCreateRequestEvent> create(@RequestBody @Valid EducationRequestDto dto) {
+    public ResponseEntity<EducationRequestCreatedEvent> create(@RequestBody @Valid EducationRequestDto dto) {
 
         log.debug("Input data for creating education request: {} ", dto);
         var response = educationService.create(dto);
@@ -39,10 +39,10 @@ public class EducationApiController {
     @ApiResponse(responseCode = "200", description = "Request found")
     @ApiResponse(responseCode = "404", description = "Request not found")
     @Operation(summary = "Get EducationRequest", description = "Get EducationRequest by Id")
-    public ResponseEntity<EducationCreateRequestEvent> get(@PathVariable Long requestId) {
+    public ResponseEntity<EducationRequestCreatedEvent> get(@PathVariable Long requestId) {
 
         log.debug("Input id of Request: {} ", requestId);
-        EducationCreateRequestEvent request = educationService.getEducationRequest(requestId);
+        EducationRequestCreatedEvent request = educationService.getEducationRequest(requestId);
         log.debug("Getting request from database: {} ", request);
 
         return new ResponseEntity<>(request, HttpStatus.OK);
@@ -55,7 +55,7 @@ public class EducationApiController {
     public ResponseEntity<String> updateStatus(@PathVariable Long requestId, @RequestBody @Valid StatusUpdateDto dto) {
 
         log.debug("Updating Request with id {} by the status: {} ", requestId, dto);
-        educationService.updateStatus(requestId, dto);
+        educationService.handleCommand(requestId, dto);
 
         return new ResponseEntity<>(dto.status().name(), HttpStatus.OK);
     }
