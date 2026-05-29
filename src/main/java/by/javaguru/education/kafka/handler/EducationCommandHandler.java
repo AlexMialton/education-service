@@ -28,7 +28,7 @@ public class EducationCommandHandler {
                 command.getClass().getSimpleName(),
                 messageKey,
                 command.requestId());
-        educationService.updateStatus(command.requestId(), RequestStatus.APPROVED);
+        educationService.updateStatus(command.requestId(), command.status());
         log.info("Processed {}} for requestId: {}", command.getClass().getSimpleName(), command.requestId());
     }
 }

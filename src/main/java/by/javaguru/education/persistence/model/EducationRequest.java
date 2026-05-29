@@ -37,7 +37,7 @@ public class EducationRequest {
     @Column(nullable = false)
     private BigDecimal budget;
 
-    @JoinColumn(name = "course_name", nullable = false)
+    @Column(name = "course_name", nullable = false)
     private String courseName;
 
     private String school;

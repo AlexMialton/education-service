@@ -54,7 +54,7 @@ public class EducationEventHandlerIntegrationTest {
     void educationCommandHandler_should_be_called_when_EducationApproveRequestCommand_is_sent_to_inbox_topic() {
 
         // given
-        var command = EducationApproveRequestCommand.builder().withRequestId(1L).build();
+        var command = ChangeStatusCommand.builder().withRequestId(1L).build();
         String messageKey = KafkaKeyUtils.buildKey(command.requestId(), "saga");
 
         // when

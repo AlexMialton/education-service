@@ -14,6 +14,8 @@ import by.javaguru.jdmik17.common.education.EducationFinishRequestCommand;
 import by.javaguru.jdmik17.common.education.EducationRejectRequestCommand;
 import by.javaguru.jdmik17.common.education.EducationRequestCreatedEvent;
 import java.time.LocalDate;
+
+import by.javaguru.jdmik17.common.education.RequestCreatedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -32,7 +34,7 @@ public class EducationServiceImpl implements EducationService {
 
     @Override
     @Transactional
-    public EducationRequestCreatedEvent create(EducationRequestDto dto) {
+    public RequestCreatedEvent create(EducationRequestDto dto) {
 
         EducationRequest newRequest = educationMapper.toEntity(dto);
         newRequest.setStatus(RequestStatus.CREATED);
@@ -47,7 +49,7 @@ public class EducationServiceImpl implements EducationService {
     }
 
     @Override
-    public EducationRequestCreatedEvent getEducationRequest(Long id) {
+    public RequestCreatedEvent getEducationRequest(Long id) {
         log.debug("Fetching education request with ID: {}", id);
 
         EducationRequest request =
@@ -59,27 +61,17 @@ public class EducationServiceImpl implements EducationService {
 
     @Override
     @Transactional
-    public void updateStatus(Long id, Object payload) {
+    public void updateStatus(Long id, RequestStatus status) {
         EducationRequest request = getRequest(id);
 
-        switch (payload) {
-            case StatusUpdateDto dto
-            when dto.status() == RequestStatus.SUCCESS -> {
+        if(dto.status() == RequestStatus.SUCCESS ){
                 changeStatus(request, RequestStatus.SUCCESS);
 
                 outboxService.create(
                         educationMapper.toEducationRequestSuccessfulEvent(request, TYPE, isPresentTime(request)),
                         ServiceName.SAGA);
-            }
-            case StatusUpdateDto dto -> changeStatus(request, dto.status());
-
-            case EducationApproveRequestCommand c -> changeStatus(request, RequestStatus.APPROVED);
-
-            case EducationRejectRequestCommand c -> changeStatus(request, RequestStatus.REJECTED);
-
-            case EducationFinishRequestCommand c -> changeStatus(request, RequestStatus.FINISHED);
-
-            default -> throw new IllegalArgumentException("Unknown payload type: " + payload);
+        } else {
+            changeStatus(request, status);
         }
     }
 
