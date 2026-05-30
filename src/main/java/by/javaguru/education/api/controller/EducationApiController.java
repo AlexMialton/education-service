@@ -52,11 +52,12 @@ public class EducationApiController {
     @ApiResponse(responseCode = "200", description = "Status successfully updated")
     @ApiResponse(responseCode = "404", description = "Request not found")
     @Operation(summary = "Update Request Status", description = "Update Request Status by Id")
-    public ResponseEntity<String> updateStatus(@PathVariable Long requestId, @RequestBody @Valid StatusUpdateDto dto) {
+    public ResponseEntity<StatusUpdateDto> updateStatus(
+            @PathVariable Long requestId, @RequestBody @Valid StatusUpdateDto dto) {
 
         log.debug("Updating Request with id {} by the status: {} ", requestId, dto);
         educationService.updateStatus(requestId, dto);
 
-        return new ResponseEntity<>(dto.status().name(), HttpStatus.OK);
+        return new ResponseEntity<>(dto, HttpStatus.OK);
     }
 }
