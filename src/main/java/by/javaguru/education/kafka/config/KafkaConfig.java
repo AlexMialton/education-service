@@ -45,12 +45,6 @@ public class KafkaConfig {
         var producerFactory = new DefaultKafkaProducerFactory<String, Object>(producerProperties);
         producerFactory.addListener(new MicrometerProducerListener<>(meterRegistry));
 
-        // Transaction id for the producer to register itself in transaction coordinator
-        // After we've configured Kafka transactions, we will have more messages in the topic than we actually sent,
-        // that's because with each message Kafka sends a Control Record - a special message that contains information
-        // about the transaction status (committed or aborted)
-        // producerFactory.setTransactionIdPrefix(kafkaProperties.getProducer().getTransactionIdPrefix());
-
         return producerFactory;
     }
 
@@ -85,12 +79,7 @@ public class KafkaConfig {
         var consumerProperties = kafkaProperties.buildConsumerProperties();
 
         consumerProperties.put(ConsumerConfig.KEY_DESERIALIZER_CLASS_CONFIG, StringDeserializer.class);
-        consumerProperties.put(
-                ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG,
-                ErrorHandlingDeserializer
-                        .class); // ErrorHandlingDeserializer - in case someone sends a wrong message and an error will
-        // be thrown
-        // without ErrorHandlingDeserializer the message would stay in the topic and cause the error again and again
+        consumerProperties.put(ConsumerConfig.VALUE_DESERIALIZER_CLASS_CONFIG, ErrorHandlingDeserializer.class);
         consumerProperties.put(ErrorHandlingDeserializer.VALUE_DESERIALIZER_CLASS, JacksonJsonDeserializer.class);
 
         return new DefaultKafkaConsumerFactory<>(consumerProperties);
@@ -104,10 +93,6 @@ public class KafkaConfig {
         factory.setConsumerFactory(consumerFactory);
         factory.setCommonErrorHandler(errorHandler);
         factory.getContainerProperties().setObservationEnabled(true);
-
-        // Make Kafka listener transaction aware - start transaction before handling the message and commit offset to
-        // transaction coordinator
-        // factory.getContainerProperties().setKafkaAwareTransactionManager(kafkaTransactionManager);
 
         return factory;
     }

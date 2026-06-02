@@ -1,6 +1,5 @@
 package by.javaguru.education.usecases.mapper;
 
-import by.javaguru.education.api.dto.CvUpdateDto;
 import by.javaguru.education.api.dto.EducationRequestDto;
 import by.javaguru.education.persistence.model.EducationRequest;
 import by.javaguru.jdmik17.common.accounting.BudgetAllocationCommand;
@@ -17,7 +16,7 @@ import org.mapstruct.MappingConstants;
 public interface EducationMapper {
 
     @Mapping(target = "status", source = "status")
-    EducationCreateRequestEvent toEvent(EducationRequest entity);
+    EducationCreateRequestEvent toCreateEvent(EducationRequest entity);
 
     EducationRequest toEntity(EducationRequestDto dto);
 
@@ -33,7 +32,8 @@ public interface EducationMapper {
     @Mapping(target = "requestId", source = "request.id")
     BudgetAllocationCommand toAccountingCommand(EducationRequest request, String type);
 
-    @Mapping(target = "mainEducations", source = "dto.mainEducations")
-    @Mapping(target = "courses", source = "dto.courses")
-    ProfilerUpdateEducationCommand toProfilerCommand(CvUpdateDto dto);
+    @Mapping(target = "type", source = "type")
+    @Mapping(target = "requestId", source = "request.id")
+    @Mapping(target = "presentTime", source = "presentTime")
+    ProfilerUpdateEducationCommand toProfilerCommand(EducationRequest request, String type, boolean presentTime);
 }
