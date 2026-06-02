@@ -27,6 +27,10 @@ public class Outbox {
     @Column(name = "target_service_type", nullable = false)
     private ServiceName targetServiceType;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "source_service_type", nullable = false)
+    private ServiceName sourceServiceType;
+
     @Column(name = "status_change_time", nullable = false)
     private Instant statusChangeTime;
 

@@ -9,7 +9,8 @@ import annotations.KafkaIntegrationTest;
 import by.javaguru.education.kafka.handler.EducationCommandHandler;
 import by.javaguru.education.usecases.service.EducationServiceImpl;
 import by.javaguru.jdmik17.common.RequestStatus;
-import by.javaguru.jdmik17.common.education.EducationApproveRequestCommand;
+import by.javaguru.jdmik17.common.ServiceName;
+import by.javaguru.jdmik17.common.saga.StatusChangeCommand;
 import by.javaguru.jdmik17.common.util.KafkaKeyUtils;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
@@ -54,7 +55,11 @@ public class EducationEventHandlerIntegrationTest {
     void educationCommandHandler_should_be_called_when_EducationApproveRequestCommand_is_sent_to_inbox_topic() {
 
         // given
-        var command = ChangeStatusCommand.builder().withRequestId(1L).build();
+        var command = StatusChangeCommand.builder()
+                .withRequestId(1L)
+                .withType(ServiceName.EDUCATION.name())
+                .withStatus(RequestStatus.CREATED)
+                .build();
         String messageKey = KafkaKeyUtils.buildKey(command.requestId(), "saga");
 
         // when
@@ -66,9 +71,8 @@ public class EducationEventHandlerIntegrationTest {
                 .pollInterval(Duration.ofMillis(POLLING_INTERVAL_MS))
                 .untilAsserted(
                         () -> { // wait until a certain event happens, but maximum 5 sec
-                            verify(educationCommandHandler, times(1)).handleCommand(command, messageKey);
-                            verify(educationService, times(1))
-                                    .updateStatus(command.requestId(), RequestStatus.APPROVED);
+                            verify(educationCommandHandler, times(1)).handleStatusChangeCommand(command, messageKey);
+                            verify(educationService, times(1)).updateStatus(command);
                         });
 
         checkIfMessageIsNotInDltTopic(educationTopic + "-DLT");

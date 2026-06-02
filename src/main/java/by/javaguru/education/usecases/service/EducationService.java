@@ -1,13 +1,14 @@
 package by.javaguru.education.usecases.service;
 
 import by.javaguru.education.api.dto.EducationRequestDto;
-import by.javaguru.jdmik17.common.education.EducationRequestCreatedEvent;
+import by.javaguru.jdmik17.common.education.EducationEvent;
+import by.javaguru.jdmik17.common.saga.StatusChangeCommand;
 
 public interface EducationService {
 
-    EducationRequestCreatedEvent create(EducationRequestDto dto);
+    EducationEvent create(EducationRequestDto dto);
 
-    EducationRequestCreatedEvent getEducationRequest(Long id);
+    EducationEvent getEducationRequest(Long id);
 
-    void updateStatus(Long id, Object payload);
+    void updateStatus(StatusChangeCommand command);
 }

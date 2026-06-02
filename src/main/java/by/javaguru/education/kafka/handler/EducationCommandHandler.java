@@ -1,8 +1,7 @@
 package by.javaguru.education.kafka.handler;
 
 import by.javaguru.education.usecases.service.EducationService;
-import by.javaguru.jdmik17.common.RequestStatus;
-import by.javaguru.jdmik17.common.education.interfaces.StatusUpdateCommand;
+import by.javaguru.jdmik17.common.saga.StatusChangeCommand;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.kafka.annotation.KafkaHandler;
@@ -21,14 +20,14 @@ public class EducationCommandHandler {
     private final EducationService educationService;
 
     @KafkaHandler
-    public void handleCommand(
-            @Payload StatusUpdateCommand command, @Header(KafkaHeaders.RECEIVED_KEY) String messageKey) {
+    public void handleStatusChangeCommand(
+            @Payload StatusChangeCommand command, @Header(KafkaHeaders.RECEIVED_KEY) String messageKey) {
         log.info(
                 "Received {} with key: {}, requestId: {}",
                 command.getClass().getSimpleName(),
                 messageKey,
                 command.requestId());
-        educationService.updateStatus(command.requestId(), command.status());
+        educationService.updateStatus(command);
         log.info("Processed {}} for requestId: {}", command.getClass().getSimpleName(), command.requestId());
     }
 }

@@ -1,21 +1,15 @@
 package by.javaguru.education.kafka.config;
 
 import by.javaguru.education.api.exception.NotFoundException;
-import by.javaguru.education.kafka.properties.*;
-import by.javaguru.education.kafka.properties.BaseTopicProperties;
 import io.micrometer.core.instrument.MeterRegistry;
-import java.util.Map;
-import org.apache.kafka.clients.admin.NewTopic;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
 import org.apache.kafka.clients.producer.ProducerConfig;
-import org.apache.kafka.common.config.TopicConfig;
 import org.apache.kafka.common.serialization.StringDeserializer;
 import org.apache.kafka.common.serialization.StringSerializer;
 import org.springframework.boot.kafka.autoconfigure.KafkaProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.kafka.config.ConcurrentKafkaListenerContainerFactory;
-import org.springframework.kafka.config.TopicBuilder;
 import org.springframework.kafka.core.*;
 import org.springframework.kafka.listener.DeadLetterPublishingRecoverer;
 import org.springframework.kafka.listener.DefaultErrorHandler;
@@ -29,8 +23,6 @@ public class KafkaConfig {
 
     public static final int BACKOFF_INTERVAL = 500;
     public static final int BACKOFF_ATTEMPTS = 5;
-
-    public static final String DLT_SUFFIX = "-DLT";
 
     // PRODUCER CONFIGURATION
 
@@ -54,21 +46,6 @@ public class KafkaConfig {
         kafkaTemplate.setObservationEnabled(true); // Enable producer monitoring
 
         return kafkaTemplate;
-    }
-
-    @Bean
-    NewTopic educationTopic(EducationTopicProperties topicProperties) {
-        return buildTopic(topicProperties, false);
-    }
-
-    @Bean
-    NewTopic educationDltTopic(EducationTopicProperties topicProperties) {
-        return buildTopic(topicProperties, true);
-    }
-
-    @Bean
-    NewTopic outboxTopic(OutboxTopicProperties topicProperties) {
-        return buildTopic(topicProperties, false);
     }
 
     // CONSUMER CONFIGURATION
@@ -105,15 +82,5 @@ public class KafkaConfig {
         errorHandler.addNotRetryableExceptions(NotFoundException.class);
 
         return errorHandler;
-    }
-
-    private NewTopic buildTopic(BaseTopicProperties topicProperties, boolean isDlt) {
-        String name = isDlt ? topicProperties.getName() + DLT_SUFFIX : topicProperties.getName();
-
-        return TopicBuilder.name(name)
-                .partitions(topicProperties.getPartitions())
-                .replicas(topicProperties.getReplicas())
-                .configs(Map.of(TopicConfig.MIN_IN_SYNC_REPLICAS_CONFIG, topicProperties.getMinInSyncReplicas()))
-                .build();
     }
 }

@@ -1,7 +1,8 @@
 package by.javaguru.education.usecases.service;
 
+import static by.javaguru.jdmik17.common.RequestStatus.CREATED;
+
 import by.javaguru.education.api.dto.EducationRequestDto;
-import by.javaguru.education.api.dto.StatusUpdateDto;
 import by.javaguru.education.api.exception.NotFoundException;
 import by.javaguru.education.outbox.OutboxService;
 import by.javaguru.education.persistence.model.EducationRequest;
@@ -9,13 +10,9 @@ import by.javaguru.education.persistence.repository.EducationRepository;
 import by.javaguru.education.usecases.mapper.EducationMapper;
 import by.javaguru.jdmik17.common.RequestStatus;
 import by.javaguru.jdmik17.common.ServiceName;
-import by.javaguru.jdmik17.common.education.EducationApproveRequestCommand;
-import by.javaguru.jdmik17.common.education.EducationFinishRequestCommand;
-import by.javaguru.jdmik17.common.education.EducationRejectRequestCommand;
-import by.javaguru.jdmik17.common.education.EducationRequestCreatedEvent;
+import by.javaguru.jdmik17.common.education.EducationEvent;
+import by.javaguru.jdmik17.common.saga.StatusChangeCommand;
 import java.time.LocalDate;
-
-import by.javaguru.jdmik17.common.education.RequestCreatedEvent;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -34,45 +31,42 @@ public class EducationServiceImpl implements EducationService {
 
     @Override
     @Transactional
-    public RequestCreatedEvent create(EducationRequestDto dto) {
+    public EducationEvent create(EducationRequestDto dto) {
 
         EducationRequest newRequest = educationMapper.toEntity(dto);
-        newRequest.setStatus(RequestStatus.CREATED);
+        newRequest.setStatus(CREATED);
 
         repository.save(newRequest);
         log.debug("The request with the Id {} was saved", newRequest.getId());
 
-        var event = educationMapper.toEducationRequestCreatedEvent(newRequest, TYPE, RequestStatus.CREATED.name());
+        var event = educationMapper.toEducationEvent(newRequest, TYPE, isPresentTime(newRequest), CREATED.name());
         outboxService.create(event, ServiceName.SAGA);
 
         return event;
     }
 
     @Override
-    public RequestCreatedEvent getEducationRequest(Long id) {
+    public EducationEvent getEducationRequest(Long id) {
         log.debug("Fetching education request with ID: {}", id);
 
         EducationRequest request =
                 repository.findById(id).orElseThrow(() -> new NotFoundException("Request not found for ID: " + id));
 
-        return educationMapper.toEducationRequestCreatedEvent(
-                request, TYPE, request.getStatus().name());
+        return educationMapper.toEducationEvent(
+                request, TYPE, isPresentTime(request), request.getStatus().name());
     }
 
     @Override
     @Transactional
-    public void updateStatus(Long id, RequestStatus status) {
-        EducationRequest request = getRequest(id);
+    public void updateStatus(StatusChangeCommand command) {
+        EducationRequest request = getRequest(command.requestId());
 
-        if(dto.status() == RequestStatus.SUCCESS ){
-                changeStatus(request, RequestStatus.SUCCESS);
+        changeStatus(request, command.status());
 
-                outboxService.create(
-                        educationMapper.toEducationRequestSuccessfulEvent(request, TYPE, isPresentTime(request)),
-                        ServiceName.SAGA);
-        } else {
-            changeStatus(request, status);
-        }
+        outboxService.create(
+                educationMapper.toEducationEvent(
+                        request, TYPE, isPresentTime(request), command.status().name()),
+                ServiceName.SAGA);
     }
 
     private EducationRequest getRequest(Long id) {

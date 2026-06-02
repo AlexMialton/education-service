@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Builder;
 
 @Builder
-public record StatusUpdateDto(
+public record UpdateStatusDto(
         @NotNull(message = "Status must not be null") @Schema(defaultValue = "CREATED", description = """
                         Status from [CREATED,
                             BUDGET_FAILED,

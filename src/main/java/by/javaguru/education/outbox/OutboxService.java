@@ -5,6 +5,7 @@ import by.javaguru.education.outbox.producer.OutboxProducer;
 import by.javaguru.education.outbox.repository.OutboxRepository;
 import by.javaguru.jdmik17.common.ServiceName;
 import by.javaguru.jdmik17.common.outbox.OutboxStatus;
+import by.javaguru.jdmik17.common.saga.SagaEvent;
 import by.javaguru.jdmik17.common.util.KafkaKeyUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.time.Instant;
@@ -45,9 +46,9 @@ public class OutboxService {
         sendBatchToKafka(recordsToProcess);
     }
 
-    public <T> void create(T command, ServiceName type) {
+    public void create(SagaEvent event, ServiceName type) {
         try {
-            String payload = objectMapper.writeValueAsString(command);
+            String payload = objectMapper.writeValueAsString(event);
 
             Outbox outbox = Outbox.builder()
                     .payload(payload)
@@ -71,7 +72,10 @@ public class OutboxService {
             outboxProducer.sendCommand(
                     messageId,
                     outboxMapper.toOutboxCommand(
-                            record, record.getTargetServiceType().name(), Instant.now()));
+                            record,
+                            record.getTargetServiceType().name(),
+                            record.getSourceServiceType().name(),
+                            Instant.now()));
             log.info("Outbox record with ID: {} was sent to Kafka", record.getId());
         }
     }
