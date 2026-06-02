@@ -52,6 +52,7 @@ public class OutboxService {
             Outbox outbox = Outbox.builder()
                     .payload(payload)
                     .targetServiceType(type)
+                    .sourceServiceType(ServiceName.EDUCATION)
                     .status(OutboxStatus.NEW)
                     .statusChangeTime(Instant.now())
                     .failCount(0)
@@ -68,7 +69,7 @@ public class OutboxService {
     private void sendBatchToKafka(List<Outbox> recordsToProcess) {
         for (Outbox record : recordsToProcess) {
             String messageId = KafkaKeyUtils.buildKey(record.getId(), appName);
-            outboxProducer.sendCommand(messageId, outboxMapper.toOutboxCommand(record));
+            outboxProducer.sendCommand(messageId, outboxMapper.toOutboxCommand(record, Instant.now()));
             log.info("Outbox record with ID: {} was sent to Kafka", record.getId());
         }
     }
