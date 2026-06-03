@@ -53,6 +53,7 @@ public class OutboxService {
             Outbox outbox = Outbox.builder()
                     .payload(payload)
                     .targetServiceType(type)
+                    .sourceServiceType(ServiceName.EDUCATION)
                     .status(OutboxStatus.NEW)
                     .statusChangeTime(Instant.now())
                     .failCount(0)

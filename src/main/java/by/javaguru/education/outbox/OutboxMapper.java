@@ -8,8 +8,8 @@ import org.mapstruct.*;
 @Mapper(componentModel = MappingConstants.ComponentModel.SPRING, builder = @Builder(disableBuilder = true))
 public interface OutboxMapper {
 
-    @Mapping(target = "typeTo", source = "outbox.targetServiceType")
+    @Mapping(target = "type", source = "outbox.targetServiceType")
     @Mapping(target = "typeFrom", source = "outbox.sourceServiceType")
     @Mapping(target = "createdAt", source = "createdAt")
-    OutboxCommand toOutboxCommand(Outbox outbox, String typeTo, String typeFrom, Instant createdAt);
+    OutboxCommand toOutboxCommand(Outbox outbox, Instant createdAt);
 }

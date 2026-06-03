@@ -19,6 +19,9 @@
             <column name="target_service_type" type="VARCHAR(50)">
                 <constraints nullable="false"/>
             </column>
+            <column name="source_service_type" type="VARCHAR(50)">
+                <constraints nullable="false"/>
+            </column>
             <column name="status_change_time" type="TIMESTAMP">
                 <constraints nullable="false"/>
             </column>
