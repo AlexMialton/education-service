@@ -35,7 +35,7 @@
         <comment>Add constraint for outbox status</comment>
         <sql>
             ALTER TABLE outbox
-                ADD CONSTRAINT status_check
+                ADD CONSTRAINT outbox_status_check
                     CHECK (status IN ('NEW',
                                       'FAILED',
                                       'PENDING',
@@ -48,11 +48,12 @@
         <comment>Add constraint for outbox type</comment>
         <sql>
             ALTER TABLE outbox
-                ADD CONSTRAINT type_check
+                ADD CONSTRAINT outbox_type_check
                     CHECK (target_service_type IN ('ACCOUNTING',
                                                   'NOTIFICATION',
                                                   'RESOURCES',
-                                                  'PROFILER'));
+                                                  'PROFILER',
+                                                  'SAGA'));
         </sql>
     </changeSet>
 
