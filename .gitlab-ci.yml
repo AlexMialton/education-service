@@ -1,4 +1,90 @@
-include:
-  - project: 'jd-mi_ka/jd-mk-17/ci-cd-templates'
-    ref: main
-    file: '/templates/.gitlab-ci.yml'
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "main"'
+    - when: never # Pipeline will be triggered only in case when one of the conditions above is met
+
+stages:
+  - build
+  - test
+  - delivery
+
+variables:
+  VERSION: "1.0.0"
+  GROUP_NAME: "education"
+  IMAGE_TAG_JRE:
+  MAVEN_COMMON_OPTS: >
+    --batch-mode
+    -s m2/settings.xml
+  MAVEN_DEPLOY_URL:
+  DOCKER_IMAGE_NAME:
+
+build-jar: # Job
+  stage: build
+  tags:
+    - build # Runner for building and testing project
+  script:
+    - echo "Compiling the code..."
+    - mvn ${MAVEN_COMMON_OPTS} clean package -DskipTests
+    - ls lah target # Saving result artifact in target folder
+  artifacts:
+    expire_in: 1 day
+    paths:
+      - target/*.jar
+      - pom.xml
+  interruptible: true # If I want to push a commit while previous one is going through the pipeline and isn't finished yet, the pipeline will be interrupted and a new one will be started
+
+test-unit:
+  stage: test
+  tags:
+    - build
+  needs:
+    - job: build-jar
+      artifacts: true # Take the artifact from the build-jar job
+  script:
+    - echo "Running Unit tests..."
+    - mvn ${MAVEN_COMMON_OPTS} test
+
+test-integration:
+  stage: test
+  tags:
+    - build
+  needs:
+    - job: build-jar
+      artifacts: true
+
+  script:
+    - echo "Running integration tests..."
+    - mvn ${MAVEN_COMMON_OPTS} verify
+
+delivery-jar:
+  stage: delivery
+  tags:
+    - build
+  needs:
+    - job: build-jar
+      artifacts: true
+    - job: test-unit
+    - job: test-integration
+  script:
+    - echo "Delivering jar to Nexus..."
+    - JAR_FILE=$(ls target/*.jar | head -n 1)
+    - test -n "$JAR_FILE"
+    - mvn ${MAVEN_COMMON_OPTS} deploy:deploy-file -DrepositoryId=artifactory -Durl=${MAVEN_DEPLOY_URL} -Dfile=$JAR_FILE -DpomFile=pom.xml
+
+delivery-image:
+  stage: delivery
+  tags:
+    - docker # Runner for delivery to Nexus docker push image
+  needs:
+    - job: build-jar
+      artifacts: true
+    - job: delivery-jar
+  script:
+    - echo "Building docker image..."
+    - JAR_FILE=$(ls target/*.jar | head -n 1)
+    - cp $JAR_FILR app.jar
+    - docker build --build-arg IMAGE_TAG_JRE=${IMAGE_TAG_JRE} -t ${DOCKER_IMAGE_NAME} .
+    - echo "Pushing docker image..."
+    - docker login -u ${MAVEN_REPO_USER} -p ${MAVEN_REPO_PASSWORD} ${REPO_DOCKER_IP}
+    - docker push ${DOCKER_IMAGE_NAME}
