@@ -52,7 +52,7 @@ public class EducationEventHandlerIntegrationTest {
     private MeterRegistry meterRegistry;
 
     @Test
-    void educationCommandHandler_should_be_called_when_EducationApproveRequestCommand_is_sent_to_inbox_topic() {
+    void educationCommandHandler_should_be_called_when_StatusChangeCommand_is_sent_to_education_topic() {
 
         // given
         var command = StatusChangeCommand.builder()
@@ -60,7 +60,7 @@ public class EducationEventHandlerIntegrationTest {
                 .withType(ServiceName.EDUCATION.name())
                 .withStatus(RequestStatus.CREATED)
                 .build();
-        String messageKey = KafkaKeyUtils.buildKey(command.requestId(), "saga");
+        String messageKey = KafkaKeyUtils.buildKey(command.requestId(), "education");
 
         // when
         kafkaTemplate.send(educationTopic, messageKey, command);

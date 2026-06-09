@@ -1,11 +1,50 @@
+server:
+  port: ${SERVER_PORT}
+
 spring:
   application:
     name: education-service
 
-  config:
-    import: "optional:configserver:${CONFIG_SERVER}"
-  cloud:
-    config:
-      fail-fast: true # if you can't access config-server - fail
-      retry:
-        max-attempts: 6
+  datasource:
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    url: ${DATABASE_URL}
+  liquibase:
+    change-log: "classpath:/db.changelog/changelog.xml"
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+    producer:
+      acks: all                                     # 0 = no ack needed, 1 = only the ack from the leader broker
+      compression-type: lz4                         # compression algorithm
+      batch-size: 65536                             # bytes in one batch
+      properties:
+        max.in.flight.requests.per.connection: 5    # number of requests to send to the broker concurrently (must be >= 5 to ensure idempotence)
+        linger.ms: 100                              # time to wait before sending a batch to the broker
+        # retry properties
+        delivery.timeout.ms: 20_000                 # the producer will keep retrying failed requests for up to 20 seconds total before giving up
+        request.timeout.ms: 4_500                   # time to wait for a response from the broker for one retry
+        retry.backoff.ms: 500                       # time to wait before retrying again
+        enable.idempotence: true                    # enable idempotence to ensure exactly once delivery
+
+    consumer:
+      group-id: jdmik17-${spring.application.name}-consumer-group
+      properties:
+        spring.json.trusted.packages: ${TRUSTED_PACKAGES}
+
+
+logging:
+  level:
+    by.javaguru.jdmik17.education: debug
+    org.springframework.transaction: debug
+    org.springframework.orm.jpa.JpaTransactionManager: debug
+    org.hibernate.SQL: debug
