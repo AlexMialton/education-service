@@ -72,7 +72,8 @@ public class OutboxService {
 
     private void sendBatchToKafka(List<Outbox> recordsToProcess) {
         for (Outbox record : recordsToProcess) {
-            String messageId = KafkaKeyUtils.buildKey(record.getRequestId(), APP_NAME.name().toLowerCase(Locale.ROOT));
+            String messageId = KafkaKeyUtils.buildKey(
+                    record.getRequestId(), APP_NAME.name().toLowerCase(Locale.ROOT));
             outboxProducer.sendCommand(messageId, outboxMapper.toOutboxCommand(record, Instant.now()));
             log.info("Outbox record with ID: {} was sent to Kafka", record.getId());
         }
