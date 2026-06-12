@@ -40,7 +40,7 @@ public class EducationServiceImpl implements EducationService {
         log.debug("The request with the Id {} was saved", newRequest.getId());
 
         var event = educationMapper.toEducationEvent(newRequest, TYPE, isPresentTime(newRequest), CREATED.name());
-        outboxService.create(event, ServiceName.ACCOUNTING);
+        outboxService.create(event, ServiceName.SAGA);
 
         return event;
     }
@@ -70,7 +70,7 @@ public class EducationServiceImpl implements EducationService {
                             TYPE,
                             isPresentTime(request),
                             command.status().name()),
-                    ServiceName.PROFILER);
+                    ServiceName.SAGA);
         }
     }
 
