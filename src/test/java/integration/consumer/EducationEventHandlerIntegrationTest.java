@@ -7,7 +7,7 @@ import static org.mockito.Mockito.verify;
 
 import annotations.KafkaIntegrationTest;
 import by.javaguru.education.kafka.handler.EducationCommandHandler;
-import by.javaguru.education.usecases.service.EducationServiceImpl;
+import by.javaguru.education.usecases.service.EducationService;
 import by.javaguru.jdmik17.common.RequestStatus;
 import by.javaguru.jdmik17.common.ServiceName;
 import by.javaguru.jdmik17.common.saga.StatusChangeCommand;
@@ -18,6 +18,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.kafka.core.ConsumerFactory;
 import org.springframework.kafka.core.KafkaTemplate;
@@ -26,6 +27,12 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.testcontainers.shaded.org.awaitility.Awaitility;
 
+@SpringBootTest(
+        properties = {
+            "EDUCATION_TOPIC=jdmik17.education.inbox",
+            "spring.main.allow-bean-definition-overriding=true",
+            "spring.kafka.consumer.properties.spring.json.value.default.type=by.javaguru.jdmik17.common.saga.StatusChangeCommand"
+        })
 @Import(EducationCommandHandler.class)
 @KafkaIntegrationTest
 public class EducationEventHandlerIntegrationTest {
@@ -46,7 +53,7 @@ public class EducationEventHandlerIntegrationTest {
     private EducationCommandHandler educationCommandHandler;
 
     @MockitoBean // this one just creates a mock of the bean
-    private EducationServiceImpl educationService;
+    private EducationService educationService;
 
     @MockitoBean(answers = RETURNS_DEEP_STUBS)
     private MeterRegistry meterRegistry;
