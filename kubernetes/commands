@@ -1,0 +1,55 @@
+# POD
+kubectl create -f pod.yml
+kubectl get pod
+kubectl delete pod --all
+kubectl describe pod my-pod
+
+#Probes
+kubectl logs my-pod
+#Resources
+kubectl describe node
+
+# REPLICASET
+kubectl create -f replicaset.yml
+kubectl get rs (or replicaset)
+kubectl scale rs --replicas=4 replicaset my-replicaset
+kubectl apply -f replicaset.yml                 // updates the amount of pods, not the pod properties. To update pods we will need to delete and run again the replicaset.yml
+
+
+# DEPLOYMENT
+kubectl create -f deployment.yml
+kubectl apply -f replicaset.yml                 // updates the pods itself without deleting and recreating them. But the replicasets aren't removed, they are stored
+kubectl rollout undo deployment my-deployment   // undoes the last deployment and runs the needed amount of pods with the properties of the last deployment
+kubectl rollout restart deployment my-deployment
+
+#CONFIGMAP
+kubectl exec -it my-deployment-85b76dddb6-kg8h5 -- bash # to enter the pod
+cd /etc/nginx/conf.d/
+cat default.conf
+
+kubectl port-forward my-deployment-85b76dddb6-kg8h5 8005:80 # to securely access the pod from outside the cluster
+curl localhost:8005
+
+#SECRET
+kubectl create secret generic test --from-literal=test_1=bbb
+kubectl get secret -o yaml
+kubectl get secret my-secret -o jsonpath='{.data.test}'
+
+#SERVICE
+kubectl apply -f service.yml
+kubectl get svc
+kubectl get pod -o wide
+kubectl get ep # To see the endpoints - Pods that are running the service
+
+kubectl run -t -i --rm image amount/network-utils t-- bash # To call service from another Pod. This command creates a temporary pod tests and diagnostics of network utils
+
+#INGRESS
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx
+/main/deploy/static/provider/cloud/deploy.yml # This command allows us to use the official ingress controller manifest
+curl -Lo kind-ingress.yaml https://raw.githubusercontent.com
+kubectl apply -f ingress.yml
+kubectl get ing
+
+#REMOTE CONNECTION
+kubectl get pods -A --server=https://k8s.javaguru.team:63 --insecure-skip-tls-verify=true --token=eyJhbGciOiJSUzI1NiIsImtpZCI6IkdOWno0MjM4NjQxVHNUdDFxTGp2MU52QloyYm9WcE9Eb1JzeXdhMTRHWmcifQ.eyJpc3MiOiJrdWJlcm5ldGVzL3NlcnZpY2VhY2NvdW50Iiwia3ViZXJuZXRlcy5pby9zZXJ2aWNlYWNjb3VudC9uYW1lc3BhY2UiOiJrdWJlLXN5c3RlbSIsImt1YmVybmV0ZXMuaW8vc2VydmljZWFjY291bnQvc2VjcmV0Lm5hbWUiOiJhZG1pbi11c2VyLXRva2VuIiwia3ViZXJuZXRlcy5pby9zZXJ2aWNlYWNjb3VudC9zZXJ2aWNlLWFjY291bnQubmFtZSI6ImFkbWluLXVzZXIiLCJrdWJlcm5ldGVzLmlvL3NlcnZpY2VhY2NvdW50L3NlcnZpY2UtYWNjb3VudC51aWQiOiI1ZjFiMGZiZC00NjI4LTRjNjgtODU5NC03N2E5Zjk2OTgxZWEiLCJzdWIiOiJzeXN0ZW06c2VydmljZWFjY291bnQ6a3ViZS1zeXN0ZW06YWRtaW4tdXNlciJ9.oSHLE5igFWdu_FzUap69QZjkWC-J-uWitlpJSpX0NjtQtFFFoBw8I2n7tFXiVAYcfSo0PoCO_fkKPf0QnbpzBnXQRBtgE3E0E_V2pLnvvbjFvX_Gp6I8kwRwsLiubQxzIjt1OoGx0WrK_pNYI_ZdivnofDW70AHnxeXJabZe1LYK20m2NPsjiXcrOLHO8fppGetzpDRRybxsWlw2Af5Va_BHLy7T4QHjkF1g77tiljSB6J1w85gVIb6syp2tTp2uihFfGd5LGOH97oYOlGAWPAY5VGZ9gjCzjliEMPxlKWR-lvQ_R2kzJQIGckPVM8nmTjpyyj_u7EccybMrxJf3ZQ
+kubectl create namespace namespacename --dry-run=server --kubeconfig=config # dry-run=server creates the namespace but doesn't apply it

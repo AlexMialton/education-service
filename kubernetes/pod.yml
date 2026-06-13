@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: my-pod
+  namespace: jdmik17-amialton
+spec:
+  containers:
+  - name: my-container
+    image: nginx
+    ports:
+      - containerPort: 80 # port inside Kubernetes network
