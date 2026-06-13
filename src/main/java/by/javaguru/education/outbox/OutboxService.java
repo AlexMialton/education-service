@@ -1,5 +1,7 @@
 package by.javaguru.education.outbox;
 
+import static by.javaguru.jdmik17.common.ServiceName.EDUCATION;
+
 import by.javaguru.education.outbox.model.Outbox;
 import by.javaguru.education.outbox.producer.OutboxProducer;
 import by.javaguru.education.outbox.repository.OutboxRepository;
@@ -27,7 +29,7 @@ public class OutboxService {
 
     private static final int LIMIT = 10;
 
-    private final String appName = ServiceName.EDUCATION.toString().toLowerCase(Locale.ROOT);
+    private static final ServiceName APP_NAME = EDUCATION;
 
     public void processNew() {
 
@@ -54,7 +56,7 @@ public class OutboxService {
                     .requestId(event.requestId())
                     .payload(payload)
                     .targetServiceType(type)
-                    .sourceServiceType(ServiceName.EDUCATION)
+                    .sourceServiceType(APP_NAME)
                     .status(OutboxStatus.NEW)
                     .statusChangeTime(Instant.now())
                     .failCount(0)
@@ -70,7 +72,8 @@ public class OutboxService {
 
     private void sendBatchToKafka(List<Outbox> recordsToProcess) {
         for (Outbox record : recordsToProcess) {
-            String messageId = KafkaKeyUtils.buildKey(record.getRequestId(), appName);
+            String messageId = KafkaKeyUtils.buildKey(
+                    record.getRequestId(), APP_NAME.name().toLowerCase(Locale.ROOT));
             outboxProducer.sendCommand(messageId, outboxMapper.toOutboxCommand(record, Instant.now()));
             log.info("Outbox record with ID: {} was sent to Kafka", record.getId());
         }
