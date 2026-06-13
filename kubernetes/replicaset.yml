@@ -1,0 +1,19 @@
+apiVersion: apps/v1
+kind: ReplicaSet
+metadata:
+  name: my-replicaset
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: my-app # this label will be used to match the pods belongigng to this replicaset
+  template:
+    metadata:
+      labels:
+        app: my-app # this lable will be assigned to the pod nginx which is created below
+    spec:
+      containers:
+        - image: nginx:1.25
+          name: nginx
+          ports:
+            - containerPort: 80

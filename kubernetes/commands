@@ -1,0 +1,52 @@
+# POD
+kubectl create -f pod.yml
+kubectl get pod
+kubectl delete pod --all
+kubectl describe pod my-pod
+
+#Probes
+kubectl logs my-pod
+#Resources
+kubectl describe node
+
+# REPLICASET
+kubectl create -f replicaset.yml
+kubectl get rs (or replicaset)
+kubectl scale rs --replicas=4 replicaset my-replicaset
+kubectl apply -f replicaset.yml                 // updates the amount of pods, not the pod properties. To update pods we will need to delete and run again the replicaset.yml
+
+
+# DEPLOYMENT
+kubectl create -f deployment.yml
+kubectl apply -f replicaset.yml                 // updates the pods itself without deleting and recreating them. But the replicasets aren't removed, they are stored
+kubectl rollout undo deployment my-deployment   // undoes the last deployment and runs the needed amount of pods with the properties of the last deployment
+kubectl rollout restart deployment my-deployment
+
+#CONFIGMAP
+kubectl exec -it my-deployment-85b76dddb6-kg8h5 -- bash # to enter the pod
+cd /etc/nginx/conf.d/
+cat default.conf
+
+kubectl port-forward my-deployment-85b76dddb6-kg8h5 8005:80 # to securely access the pod from outside the cluster
+curl localhost:8005
+
+#SECRET
+kubectl create secret generic test --from-literal=test_1=bbb
+kubectl get secret -o yaml
+kubectl get secret my-secret -o jsonpath='{.data.test}'
+
+#SERVICE
+kubectl apply -f service.yml
+kubectl get svc
+kubectl get pod -o wide
+kubectl get ep # To see the endpoints - Pods that are running the service
+
+kubectl run -t -i --rm image amouat/network-utils t-- bash # To call service from another Pod. This command creats a temporary pod tests and diagnostics of network utils
+
+#INGRESS
+kubectl apply -f https://raw.githubusercontent.com/kubernetes/ingress-nginx
+/main/deploy/static/provider/cloud/deploy.yml # This command allows us to use the official ingress controller manifest
+curl -Lo kind-ingress.yaml https://raw.githubusercontent.com
+kubectl apply -f ingress.yml
+kubectl get ing
+
