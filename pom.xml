@@ -12,14 +12,13 @@
 
 	<groupId>by.javaguru.jdmik17</groupId>
 	<artifactId>education-service</artifactId>
-	<version>${revision}</version>
+	<version>1.0.0</version>
 
 	<properties>
 		<wiremock.version>4.1.0</wiremock.version>
 		<org.mapstruct.version>1.6.3</org.mapstruct.version>
 		<org.projectlombok.mapstruct.binding>0.2.0</org.projectlombok.mapstruct.binding>
 		<org.testcontainers.postgresql.version>1.21.3</org.testcontainers.postgresql.version>
-		<revision>1.0.0</revision>
 		<integration.tests.template>**/*IntegrationTest.java</integration.tests.template>
 		<springdoc-openapi-starter-webmvc-ui.version>3.0.0</springdoc-openapi-starter-webmvc-ui.version>
 	</properties>
