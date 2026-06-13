@@ -15,7 +15,6 @@
 	<version>${revision}</version>
 
 	<properties>
-		<spring-cloud.version>2025.1.0</spring-cloud.version>
 		<wiremock.version>4.1.0</wiremock.version>
 		<integration.tests.template>**/*IntegrationTest.java, **/*RepositoryTest.java</integration.tests.template>
 		<org.mapstruct.version>1.6.3</org.mapstruct.version>
@@ -65,13 +64,6 @@
 			<groupId>org.postgresql</groupId>
 			<artifactId>postgresql</artifactId>
 			<scope>runtime</scope>
-		</dependency>
-
-	<!--		Config-client-->
-
-		<dependency>
-			<groupId>org.springframework.cloud</groupId>
-			<artifactId>spring-cloud-starter-config</artifactId>
 		</dependency>
 
 	<!--		Kafka dependency-->
@@ -164,20 +156,6 @@
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
-
-	<!--    Spring-Cloud-->
-
-	<dependencyManagement>
-		<dependencies>
-			<dependency>
-				<groupId>org.springframework.cloud</groupId>
-				<artifactId>spring-cloud-dependencies</artifactId>
-				<version>${spring-cloud.version}</version>
-				<type>pom</type>
-				<scope>import</scope>
-			</dependency>
-		</dependencies>
-	</dependencyManagement>
 
 	<build>
 		<plugins>
