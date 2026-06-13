@@ -1,0 +1,77 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-deployment
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: my-app
+  strategy:
+    rollingUpdate: # Disadvantages - there may be problems with processes or some requests will be processed according to the old logic. Another one is "Created" - the app will be stopped and restarted
+      maxSurge: 1
+      maxUnavailable: 1
+    type: RollingUpdate
+  template:
+    metadata:
+      labels:
+        app: my-app
+    spec:
+      restartPolicy: Always
+      containers:
+        - image: nginx:1.27
+          name: nginx
+          imagePullPolicy: Always # Always pull the image from the registry to make sure that the image is up-to-date
+          # Variables which are set inside the container
+          env:
+            - name: TEST #Variable name
+              value: aaa # Value TEST=aaa
+            - name: TEST_1
+              valueFrom: # Means the value should be taken from an outside source
+                secretKeyRef: # The outside source is a Secret. Our secret we created earlier: kubectl create secret generic test --from-literal=test_1=bbb
+                  name: test # Name of the Secret
+                  key: test1 # Key of the Secret. So, the value = bbb
+          ports:
+            - containerPort: 80
+              name: http-pod
+
+          readinessProbe: # Probe to check if the pod is ready to receive traffic, or it still has too many requests to handle
+                          # If the pod is not ready, Kubernetes will not send traffic to it (no restarting or killing)
+            failureThreshold: 3 # How many times the probe can fail before considering the pod unhealthy
+            httpGet: # Where to send GET request
+              path: /
+              port: 80
+            periodSeconds: 10 # How often to send the GET request
+            successThreshold: 1 # How many times the probe must succeed before considering the pod healthy again
+            timeoutSeconds: 1 # How long to wait for the response
+
+          livenessProbe: # Checks if your container is still alive, frozen, or stuck in a deadlocked state
+                         # If a liveness probe fails, Kubernetes immediately kills the container and restarts a fresh one
+            failureThreshold: 3
+            httpGet:
+              path: /
+              port: 80
+            periodSeconds: 10
+            successThreshold: 1
+            timeoutSeconds: 1
+            initialDelaySeconds: 10 # The first probe must be done after 10 seconds
+            # A startup probe disables all other probes until the container finishes its initial boot-up phase
+
+          resources:
+            requests: # Resources which are guaranteed to be available to the container
+                      # If there are no resources available, the pod won't be started
+              cpu: 50m # In millicores (1 core = 1000 millicores)
+              memory: 100Mi # 100 Megabytes
+            limits: # Limits for resources that can be used by the container
+              cpu: 100m # If cpu limits are exceeded, the app will be slowed down
+              memory: 150Mi # If memory limits are exceeded, the app will be killed and restarted
+
+# ConfigMap is a Kubernetes resource that stores key-value pairs. ConfigMap can be mounted as a volume in multiple containers
+# In case of  changes in the ConfigMap it's necessary to restart the containers
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/conf.d/ # Where to mount the data from ConfigMap
+      volumes:
+        - name: config # Should be the same as the volumeMounts name
+          configMap:
+            name: my-configmap # Name of the ConfigMap we want to mount
