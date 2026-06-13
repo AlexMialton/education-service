@@ -32,8 +32,9 @@ public class OutboxProducer {
                 statusService.success(command.id());
 
                 log.info(
-                        "Message with Id: {} sent to partition: {}",
+                        "Message with Id: {} sent to {}-topic, partition: {}",
                         messageId,
+                        topicName,
                         result.getRecordMetadata().partition());
             } else {
                 statusService.fail(command.id());

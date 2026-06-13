@@ -54,6 +54,7 @@
                                       'RESOURCES_PASSED',
                                       'APPROVED',
                                       'SUCCESS',
+                                      'REJECTED',
                                       'CANCEL',
                                       'FINISHED'));
         </sql>
