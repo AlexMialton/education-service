@@ -12,7 +12,7 @@ stages:
   - delivery
 
 variables:
-  GIT_DEPTH: "0" # Forces full git clone so Spotless can reference origin/main
+  GIT_DEPTH: "0"
   VERSION: "1.0.0"
   GROUP_NAME: "jdmik17"
   IMAGE_TAG_JRE: "repository.javaguru.team:5061/bellsoft/liberica-runtime-container:jre-25-slim-musl"
@@ -61,11 +61,10 @@ test-unit:
 test-integration:
   stage: test
   tags:
-    - build
+    - docker-test
   needs:
     - job: build-jar
       artifacts: true
-    - job: test-unit
 
   script:
     - echo "Running integration tests..."
@@ -73,7 +72,7 @@ test-integration:
 delivery-jar:
   stage: delivery
   tags:
-    - build
+    - build_v25
   needs:
     - job: build-jar
       artifacts: true
@@ -83,7 +82,7 @@ delivery-jar:
     - echo "Delivering jar to Nexus..."
     - JAR_FILE=$(ls target/*.jar | head -n 1)
     - test -n "$JAR_FILE"
-    - mvn ${MAVEN_COMMON_OPTS} deploy:deploy-file -DrepositoryId=NexusDeployment -Durl=${MAVEN_DEPLOY_URL} -Dfile=$JAR_FILE -DpomFile=pom.xml -Dversion=${VERSION}
+    - mvn ${MAVEN_COMMON_OPTS} deploy:deploy-file -DrepositoryId=NexusDeployment -Durl=${MAVEN_DEPLOY_URL} -Dfile=$JAR_FILE -DpomFile=pom.xml
 
 delivery-image:
   stage: delivery

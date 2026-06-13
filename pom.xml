@@ -16,7 +16,6 @@
 
 	<properties>
 		<wiremock.version>4.1.0</wiremock.version>
-		<integration.tests.template>**/*IntegrationTest.java, **/*RepositoryTest.java</integration.tests.template>
 		<org.mapstruct.version>1.6.3</org.mapstruct.version>
 		<org.projectlombok.mapstruct.binding>0.2.0</org.projectlombok.mapstruct.binding>
 		<org.testcontainers.postgresql.version>1.21.3</org.testcontainers.postgresql.version>
