@@ -1,13 +1,11 @@
 package annotations;
 
 import by.javaguru.education.kafka.config.KafkaConfig;
-import by.javaguru.education.kafka.properties.*;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 import org.springframework.boot.autoconfigure.context.PropertyPlaceholderAutoConfiguration;
-import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.kafka.autoconfigure.KafkaAutoConfiguration;
 import org.springframework.boot.test.context.ConfigDataApplicationContextInitializer;
 import org.springframework.kafka.test.context.EmbeddedKafka;
@@ -22,7 +20,6 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 @ActiveProfiles("test")
 @EmbeddedKafka
 @SpringJUnitConfig
-@EnableConfigurationProperties({EducationTopicProperties.class, OutboxTopicProperties.class})
 @DirtiesContext // create a new context for each test method
 @ContextConfiguration(
         classes = {KafkaAutoConfiguration.class, KafkaConfig.class, PropertyPlaceholderAutoConfiguration.class},
