@@ -20,7 +20,7 @@ public class OutboxProducer {
     private final StatusService statusService;
     private final MeterRegistry meterRegistry;
 
-    @Value("${app.kafka-topics.outbox-topic.name}")
+    @Value("${OUTBOX_TOPIC}")
     private String topicName;
 
     public CompletableFuture<SendResult<String, Object>> sendCommand(String messageId, OutboxCommand command) {
@@ -32,8 +32,9 @@ public class OutboxProducer {
                 statusService.success(command.id());
 
                 log.info(
-                        "Message with Id: {} sent to partition: {}",
+                        "Message with Id: {} sent to {}-topic, partition: {}",
                         messageId,
+                        topicName,
                         result.getRecordMetadata().partition());
             } else {
                 statusService.fail(command.id());

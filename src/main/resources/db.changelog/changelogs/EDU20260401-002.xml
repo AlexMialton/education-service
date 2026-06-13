@@ -10,6 +10,9 @@
             <column autoIncrement="true" name="id" type="BIGSERIAL">
                 <constraints nullable="false" primaryKey="true"/>
             </column>
+            <column name="request_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
             <column name="payload" type="JSONB">
                 <constraints nullable="false"/>
             </column>
@@ -35,7 +38,7 @@
         <comment>Add constraint for outbox status</comment>
         <sql>
             ALTER TABLE outbox
-                ADD CONSTRAINT status_check
+                ADD CONSTRAINT outbox_status_check
                     CHECK (status IN ('NEW',
                                       'FAILED',
                                       'PENDING',
@@ -48,11 +51,12 @@
         <comment>Add constraint for outbox type</comment>
         <sql>
             ALTER TABLE outbox
-                ADD CONSTRAINT type_check
+                ADD CONSTRAINT outbox_type_check
                     CHECK (target_service_type IN ('ACCOUNTING',
                                                   'NOTIFICATION',
                                                   'RESOURCES',
-                                                  'PROFILER'));
+                                                  'PROFILER',
+                                                  'SAGA'));
         </sql>
     </changeSet>
 
