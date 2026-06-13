@@ -1,8 +1,10 @@
 workflow:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+      when: always
     - if: '$CI_COMMIT_BRANCH == "main"'
-    - when: never # Pipeline will be triggered only in case when one of the conditions above is met
+      when: always
+    - when: never
 
 stages:
   - build
@@ -10,37 +12,48 @@ stages:
   - delivery
 
 variables:
+  GIT_DEPTH: "0" # Forces full git clone so Spotless can reference origin/main
   VERSION: "1.0.0"
-  GROUP_NAME: "education"
-  IMAGE_TAG_JRE:
+  GROUP_NAME: "jdmik17"
+  IMAGE_TAG_JRE: "repository.javaguru.team:5061/bellsoft/liberica-runtime-container:jre-25-slim-musl"
   MAVEN_COMMON_OPTS: >
     --batch-mode
-    -s m2/settings.xml
-  MAVEN_DEPLOY_URL:
-  DOCKER_IMAGE_NAME:
+    -s .m2/settings.xml
+    -Dmaven.repo.local=.m2/repository
+    -Drevision=${VERSION}
+    -Drepo.login=$MAVEN_REPO_USER
+    -Drepo.pwd=$MAVEN_REPO_PASSWORD
 
-build-jar: # Job
+  MAVEN_DEPLOY_URL: "https://${MAVEN_REPO_URL_DEPLOY}${MAVEN_REPO_PATH}"
+  DOCKER_IMAGE_NAME: "${REPO_DOCKER_IP}/${DOCKER_REPO_REL}/${GROUP_NAME}/${CI_PROJECT_NAME}:${VERSION}"
+
+cache:
+  key: "${CI_COMMIT_REF_SLUG}"
+  paths:
+    - .m2/repository
+
+build-jar:
   stage: build
   tags:
-    - build # Runner for building and testing project
+    - build_v25
   script:
     - echo "Compiling the code..."
     - mvn ${MAVEN_COMMON_OPTS} clean package -DskipTests
-    - ls lah target # Saving result artifact in target folder
+    - ls -lah target
   artifacts:
-    expire_in: 1 day
+    expire_in: 10 mins
     paths:
       - target/*.jar
       - pom.xml
-  interruptible: true # If I want to push a commit while previous one is going through the pipeline and isn't finished yet, the pipeline will be interrupted and a new one will be started
+  interruptible: true
 
 test-unit:
   stage: test
   tags:
-    - build
+    - build_v25
   needs:
     - job: build-jar
-      artifacts: true # Take the artifact from the build-jar job
+      artifacts: true
   script:
     - echo "Running Unit tests..."
     - mvn ${MAVEN_COMMON_OPTS} test
@@ -52,11 +65,11 @@ test-integration:
   needs:
     - job: build-jar
       artifacts: true
+    - job: test-unit
 
   script:
     - echo "Running integration tests..."
-    - mvn ${MAVEN_COMMON_OPTS} verify
-
+    - mvn ${MAVEN_COMMON_OPTS} failsafe:integration-test failsafe:verify
 delivery-jar:
   stage: delivery
   tags:
@@ -70,12 +83,12 @@ delivery-jar:
     - echo "Delivering jar to Nexus..."
     - JAR_FILE=$(ls target/*.jar | head -n 1)
     - test -n "$JAR_FILE"
-    - mvn ${MAVEN_COMMON_OPTS} deploy:deploy-file -DrepositoryId=artifactory -Durl=${MAVEN_DEPLOY_URL} -Dfile=$JAR_FILE -DpomFile=pom.xml
+    - mvn ${MAVEN_COMMON_OPTS} deploy:deploy-file -DrepositoryId=NexusDeployment -Durl=${MAVEN_DEPLOY_URL} -Dfile=$JAR_FILE -DpomFile=pom.xml -Dversion=${VERSION}
 
 delivery-image:
   stage: delivery
   tags:
-    - docker # Runner for delivery to Nexus docker push image
+    - docker
   needs:
     - job: build-jar
       artifacts: true
@@ -83,7 +96,7 @@ delivery-image:
   script:
     - echo "Building docker image..."
     - JAR_FILE=$(ls target/*.jar | head -n 1)
-    - cp $JAR_FILR app.jar
+    - cp $JAR_FILE app.jar
     - docker build --build-arg IMAGE_TAG_JRE=${IMAGE_TAG_JRE} -t ${DOCKER_IMAGE_NAME} .
     - echo "Pushing docker image..."
     - docker login -u ${MAVEN_REPO_USER} -p ${MAVEN_REPO_PASSWORD} ${REPO_DOCKER_IP}

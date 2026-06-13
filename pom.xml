@@ -21,6 +21,7 @@
 		<org.projectlombok.mapstruct.binding>0.2.0</org.projectlombok.mapstruct.binding>
 		<org.testcontainers.postgresql.version>1.21.3</org.testcontainers.postgresql.version>
 		<revision>1.0.0</revision>
+		<integration.tests.template>**/*IntegrationTest.java</integration.tests.template>
 		<springdoc-openapi-starter-webmvc-ui.version>3.0.0</springdoc-openapi-starter-webmvc-ui.version>
 	</properties>
 
