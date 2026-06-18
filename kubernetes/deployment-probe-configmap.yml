@@ -33,7 +33,7 @@ spec:
                   key: test1 # Key of the Secret. So, the value = bbb
           ports:
             - containerPort: 80
-              name: http-pod
+              name: http-pod # The name of the port, so you don't need to write the port number every time
 
           readinessProbe: # Probe to check if the pod is ready to receive traffic, or it still has too many requests to handle
                           # If the pod is not ready, Kubernetes will not send traffic to it (no restarting or killing)

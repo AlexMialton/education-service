@@ -8,4 +8,4 @@ spec:
   - name: my-container
     image: nginx
     ports:
-      - containerPort: 80 # port inside Kubernetes network
+      - containerPort: 80 # port inside Kubernetes-network
