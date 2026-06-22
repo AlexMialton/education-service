@@ -1,5 +1,7 @@
 server:
-  port: ${SERVER_PORT}
+  port: ${APP_PORT:9094}
+  servlet:
+    context-path: ${CONTEXT_PATH:/jdmik17-amialton-service}
 
 spring:
   application:
@@ -9,6 +11,9 @@ spring:
     username: ${DATABASE_USERNAME}
     password: ${DATABASE_PASSWORD}
     url: ${DATABASE_URL}
+    hikari:
+      maximum-pool-size: 2
+      minimum-idle: 1
   liquibase:
     change-log: "classpath:/db.changelog/changelog.xml"
 
@@ -48,3 +53,20 @@ logging:
     org.springframework.transaction: debug
     org.springframework.orm.jpa.JpaTransactionManager: debug
     org.hibernate.SQL: debug
+
+app:
+  kafka:
+    topic:
+      education: ${EDUCATION_TOPIC}
+      outbox: ${OUTBOX_TOPIC}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+      base-path: ${ACTUATOR_PATH:/actuator}
+  endpoint:
+    health:
+      probes:
+        enabled: true

@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 @Slf4j
 @RequiredArgsConstructor
 @Component
-@KafkaListener(topics = "${EDUCATION_TOPIC}")
+@KafkaListener(topics = "${app.kafka.topic.education}")
 public class EducationCommandHandler {
 
     private final EducationService educationService;

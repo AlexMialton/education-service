@@ -1,0 +1,18 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: amialton-ingress
+  namespace: jdmik17-amialton
+spec:
+  ingressClassName: nginx # The modern way to specify the Ingress Controller (instead of line 5-6)
+  rules:
+    - host: kubernetes.docker.internal # k8s.javaguru.team
+      http:
+        paths:
+          - path: /jdmik17-amialton-service(/|$)(.*) # Take all paths starting with /amialton-test-service
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: amialton-service # The service on which the requests with defined paths will be forwarded
+                port:
+                  name: http-service # 9095 from the service.yml
