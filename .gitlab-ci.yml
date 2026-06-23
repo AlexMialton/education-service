@@ -1,6 +1,6 @@
 workflow:
   rules:
-    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"' # Run the pipeline for merge requests
+    - if: '$CI_PIPELINE_SOURCE == "merge_event"' # Run the pipeline for merge event
       when: always
     - if: '$CI_COMMIT_BRANCH == "main"' # Run the pipeline for commits in the main branch
       when: always
