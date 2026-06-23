@@ -46,7 +46,7 @@ spec:
                 configMapKeyRef:
                   name: amialton-configmap
                   key: OUTBOX_TOPIC
-            - name: SERVER_PORT
+            - name: APP_PORT
               valueFrom:
                 secretKeyRef:
                   name: amialton-secret
