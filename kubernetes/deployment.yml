@@ -17,7 +17,7 @@ spec:
     spec:
       restartPolicy: Always
       containers:
-        - image: education-service:local
+        - image: ${DOCKER_IMAGE_NAME}
           imagePullPolicy: Always
           name: education-service
           ports:
