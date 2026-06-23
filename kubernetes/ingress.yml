@@ -1,7 +1,7 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: amialton-ingress
+  name: amialton-education-ingress
   namespace: jdmik17-amialton
 spec:
   ingressClassName: nginx # The modern way to specify the Ingress Controller (instead of line 5-6)

@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: ConfigMap
 metadata:
-  name: amialton-configmap
+  name: amialton-education-configmap
   namespace: jdmik17-amialton
 data:
   CONTEXT_PATH: "/jdmik17-amialton-service"

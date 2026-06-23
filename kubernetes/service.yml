@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Service # Service per se is just an abstraction, an entry point. It doesn't create a Pod, and it doesn't process any traffic. If a Pod dies, the Service will still be available, and traffic will be redirected to the remaining Pods
 metadata:
-  name: amialton-service # Will be available in DNS as my-service. Service discovery will be used to find the Service with this name
+  name: amialton-education-service # Will be available in DNS as my-service. Service discovery will be used to find the Service with this name
   namespace: jdmik17-amialton
   labels:
     management.prefix: jdmik17-amialton-education-service
