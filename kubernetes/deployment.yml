@@ -105,7 +105,7 @@ spec:
               cpu: "400m"
           livenessProbe:
             httpGet:
-              path: /jdmik17-amialton-service/actuator/health/liveness
+              path: /jdmik17-education-service/actuator/health/liveness
               port: http-pod
             initialDelaySeconds: 120
             timeoutSeconds: 10
@@ -113,7 +113,7 @@ spec:
             failureThreshold: 3
           readinessProbe:
             httpGet:
-              path: /jdmik17-amialton-service/actuator/health/readiness
+              path: /jdmik17-education-service/actuator/health/readiness
               port: http-pod
             initialDelaySeconds: 120
             periodSeconds: 20
