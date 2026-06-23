@@ -13,6 +13,6 @@ spec:
             pathType: ImplementationSpecific
             backend:
               service:
-                name: amialton-service # The service on which the requests with defined paths will be forwarded
+                name: amialton-education-service # The service on which the requests with defined paths will be forwarded
                 port:
                   name: http-service # 9095 from the service.yml
