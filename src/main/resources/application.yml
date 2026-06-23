@@ -55,10 +55,9 @@ logging:
     org.hibernate.SQL: debug
 
 app:
-  kafka:
-    topic:
-      education: ${EDUCATION_TOPIC}
-      outbox: ${OUTBOX_TOPIC}
+  kafka-topics:
+    education-topic: ${EDUCATION_TOPIC}
+    outbox-topic: ${OUTBOX_TOPIC}
 
 management:
   endpoints:
