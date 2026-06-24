@@ -1,0 +1,119 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: amialton-education-deployment
+  namespace: jdmik17-amialton
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: amialton-education-service
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: amialton-education-service
+    spec:
+      restartPolicy: Always
+      containers:
+        - image: ${DOCKER_IMAGE_NAME}
+          imagePullPolicy: Always
+          name: education-service
+          ports:
+            - containerPort: 9094
+              name: http-pod
+              protocol: TCP
+          # Variables which are set inside the container
+          env:
+            - name: ACTUATOR_PATH
+              valueFrom: # Means the value should be taken from an outside source
+                configMapKeyRef: # The outside source is a configMap
+                  name: amialton-education-configmap # Name of the configMap
+                  key: ACTUATOR_PATH
+            - name: CONTEXT_PATH
+              valueFrom:
+                configMapKeyRef:
+                  name: amialton-education-configmap
+                  key: CONTEXT_PATH
+            - name: EDUCATION_TOPIC
+              valueFrom:
+                configMapKeyRef:
+                  name: amialton-education-configmap
+                  key: EDUCATION_TOPIC
+            - name: OUTBOX_TOPIC
+              valueFrom:
+                configMapKeyRef:
+                  name: amialton-education-configmap
+                  key: OUTBOX_TOPIC
+            - name: APP_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: amialton-education-secret
+                  key: APP_PORT
+            - name: DATABASE_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: amialton-education-secret
+                  key: DATABASE_USERNAME
+            - name: DATABASE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: amialton-education-secret
+                  key: DATABASE_PASSWORD
+            - name: DATABASE_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: amialton-education-secret
+                  key: DATABASE_HOST
+            - name: DATABASE_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: amialton-education-secret
+                  key: DATABASE_PORT
+            - name: DATABASE_NAME
+              valueFrom:
+                secretKeyRef:
+                  name: amialton-education-secret
+                  key: DATABASE_NAME
+            - name: DATABASE_SCHEMA
+              valueFrom:
+                secretKeyRef:
+                  name: amialton-education-secret
+                  key: DATABASE_SCHEMA
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: amialton-education-secret
+                  key: DATABASE_URL
+            - name: KAFKA_BOOTSTRAP_SERVERS
+              valueFrom:
+                secretKeyRef:
+                  name: amialton-education-secret
+                  key: KAFKA_BOOTSTRAP_SERVERS
+            - name: TRUSTED_PACKAGES
+              valueFrom:
+                secretKeyRef:
+                  name: amialton-education-secret
+                  key: TRUSTED_PACKAGES
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "250m"
+            limits:
+              memory: "400Mi"
+              cpu: "400m"
+          livenessProbe:
+            httpGet:
+              path: /jdmik17-education-service/actuator/health/liveness
+              port: http-pod
+            initialDelaySeconds: 120
+            timeoutSeconds: 10
+            periodSeconds: 20
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /jdmik17-education-service/actuator/health/readiness
+              port: http-pod
+            initialDelaySeconds: 120
+            periodSeconds: 20

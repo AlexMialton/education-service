@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: amialton-education-configmap
+  namespace: jdmik17-amialton
+data:
+  CONTEXT_PATH: "/jdmik17-education-service"
+  ACTUATOR_PATH: "/actuator"
+  EDUCATION_TOPIC: "jdmik17.education.inbox"
+  OUTBOX_TOPIC: "jdmik17.outbox.topic"

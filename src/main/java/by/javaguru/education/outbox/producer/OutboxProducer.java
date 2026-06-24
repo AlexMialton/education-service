@@ -20,7 +20,7 @@ public class OutboxProducer {
     private final StatusService statusService;
     private final MeterRegistry meterRegistry;
 
-    @Value("${OUTBOX_TOPIC}")
+    @Value("${app.kafka-topics.outbox-topic}")
     private String topicName;
 
     public CompletableFuture<SendResult<String, Object>> sendCommand(String messageId, OutboxCommand command) {
