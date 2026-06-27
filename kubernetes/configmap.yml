@@ -8,3 +8,6 @@ data:
   ACTUATOR_PATH: "/actuator"
   EDUCATION_TOPIC: "jdmik17.education.inbox"
   OUTBOX_TOPIC: "jdmik17.outbox.topic"
+  LOKI_URL: "http://loki-stack-loki-distributed-gateway.observability:80"
+  APP_NAME: "education-service"
+  SPRING_PROFILES_ACTIVE: "loki"

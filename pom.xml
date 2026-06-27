@@ -79,6 +79,14 @@
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
 
+	<!--		Logs-->
+
+		<dependency>
+			<groupId>com.github.loki4j</groupId>
+			<artifactId>loki-logback-appender</artifactId>
+			<version>1.5.2</version>
+		</dependency>
+
 	<!--		Lombok/Mapstruct-->
 
 		<dependency>
