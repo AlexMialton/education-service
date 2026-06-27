@@ -106,6 +106,13 @@
 			<version>1.0.5</version>
 		</dependency>
 
+	<!--		Prometheus-->
+
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-registry-prometheus</artifactId>
+		</dependency>
+
 	<!--		Lombok/Mapstruct-->
 
 		<dependency>
