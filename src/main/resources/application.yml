@@ -71,6 +71,21 @@ management:
     health:
       probes:
         enabled: true
+  opentelemetry:
+    resource-attributes:
+      application: ${spring.application.name}:${server.port}
+    tracing:
+      enabled: true
+      sampling:
+        probability: 1.0 # Samples 100% of requests
+    observations:
+      annotations:
+        enabled: true
+    otlp:
+      tracing:
+        endpoint: ${MANAGEMENT_OTLP_TRACING_ENDPOINT}
+    propagation:
+      type: w3c
 
 logs:
   application:

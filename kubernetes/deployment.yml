@@ -111,6 +111,11 @@ spec:
                 configMapKeyRef:
                   name: amialton-education-configmap
                   key: APP_NAME
+            - name: MANAGEMENT_OTLP_TRACING_ENDPOINT
+              valueFrom:
+                configMapKeyRef:
+                  name: amialton-education-configmap
+                  key: MANAGEMENT_OTLP_TRACING_ENDPOINT
           resources:
             requests:
               memory: "256Mi"

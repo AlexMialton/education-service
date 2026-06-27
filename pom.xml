@@ -87,6 +87,25 @@
 			<version>1.5.2</version>
 		</dependency>
 
+	<!--		Tracing-->
+	<!-- The bridge that connects Micrometer to OpenTelemetry -->
+		<dependency>
+			<groupId>io.micrometer</groupId>
+			<artifactId>micrometer-tracing-bridge-otel</artifactId>
+		</dependency>
+	<!-- The exporter that pushes traces over HTTP (OTLP) to Tempo -->
+		<dependency>
+			<groupId>io.opentelemetry</groupId>
+			<artifactId>opentelemetry-exporter-otlp</artifactId>
+			<version>1.40.0</version>
+		</dependency>
+	<!-- Adds a span for each DB operation and Kafka request -->
+		<dependency>
+			<groupId>net.ttddyy.observation</groupId>
+			<artifactId>datasource-micrometer-spring-boot</artifactId>
+			<version>1.0.5</version>
+		</dependency>
+
 	<!--		Lombok/Mapstruct-->
 
 		<dependency>
