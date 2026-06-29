@@ -9,6 +9,6 @@ data:
   EDUCATION_TOPIC: "jdmik17.education.inbox"
   OUTBOX_TOPIC: "jdmik17.outbox.topic"
   LOKI_URL: "http://loki-stack-loki-distributed-gateway.observability:80"
-  APP_NAME: "education-service"
+  APP_NAME: "jdmik17-education-service"
   SPRING_PROFILES_ACTIVE: "loki"
   MANAGEMENT_OTLP_TRACING_ENDPOINT: "http://tempo.observability:4318/v1/traces"
