@@ -31,6 +31,9 @@
             <column name="fail_count" type="INTEGER">
                 <constraints nullable="false"/>
             </column>
+            <column name="trace_id" type="VARCHAR(256)">
+                <constraints nullable="false"/>
+            </column>
         </createTable>
     </changeSet>
 

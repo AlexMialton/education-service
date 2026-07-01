@@ -55,6 +55,8 @@ logging:
     org.springframework.transaction: debug
     org.springframework.orm.jpa.JpaTransactionManager: debug
     org.hibernate.SQL: debug
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
 
 app:
   kafka-topics:
@@ -82,11 +84,12 @@ management:
     resource-attributes:
       application: ${spring.application.name}:${server.port}
   tracing:
-    enabled: true
     sampling:
       probability: 1.0 # Samples 100% of requests
     propagation:
       type: w3c
+    export:
+      enabled: true
   observations:
     annotations:
       enabled: true

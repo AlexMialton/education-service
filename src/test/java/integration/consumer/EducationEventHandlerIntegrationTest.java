@@ -78,8 +78,9 @@ public class EducationEventHandlerIntegrationTest {
                 .pollInterval(Duration.ofMillis(POLLING_INTERVAL_MS))
                 .untilAsserted(
                         () -> { // wait until a certain event happens, but maximum 5 sec
-                            verify(educationCommandHandler, times(1)).handleStatusChangeCommand(command, messageKey);
-                            verify(educationService, times(1)).updateStatus(command);
+                            verify(educationCommandHandler, times(1))
+                                    .handleStatusChangeCommand(command, messageKey, "traceId");
+                            verify(educationService, times(1)).updateStatus(command, "traceId");
                         });
 
         checkIfMessageIsNotInDltTopic(educationTopic + "-DLT");

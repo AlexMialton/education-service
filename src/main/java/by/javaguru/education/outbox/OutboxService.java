@@ -48,7 +48,7 @@ public class OutboxService {
         sendBatchToKafka(recordsToProcess);
     }
 
-    public void create(EducationEvent event, ServiceName type) {
+    public void create(EducationEvent event, ServiceName type, String traceId) {
         try {
             String payload = objectMapper.writeValueAsString(event);
 
@@ -60,10 +60,11 @@ public class OutboxService {
                     .status(OutboxStatus.NEW)
                     .statusChangeTime(Instant.now())
                     .failCount(0)
+                    .traceId(traceId)
                     .build();
 
             outboxRepository.save(outbox);
-            log.info("Outbox record created for type [{}] with ID: {}", type, outbox.getId());
+            log.info("Outbox record created for type [{}] with ID: {} and traceId: {}", type, outbox.getId(), traceId);
 
         } catch (com.fasterxml.jackson.core.JsonProcessingException e) {
             throw new IllegalArgumentException("Failed to serialize outbox command to JSON string", e);

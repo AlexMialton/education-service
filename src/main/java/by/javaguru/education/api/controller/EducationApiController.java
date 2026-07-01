@@ -8,6 +8,7 @@ import by.javaguru.education.usecases.mapper.EducationMapper;
 import by.javaguru.education.usecases.service.EducationService;
 import by.javaguru.jdmik17.common.education.EducationEvent;
 import by.javaguru.jdmik17.common.saga.StatusChangeCommand;
+import io.micrometer.tracing.Tracer;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,6 +29,8 @@ public class EducationApiController {
     private final EducationService educationService;
     private final EducationMapper mapper;
 
+    private final Tracer tracer;
+
     @PostMapping
     @ApiResponse(responseCode = "201", description = "Request successfully created")
     @ApiResponse(responseCode = "400", description = "Invalid input data")
@@ -35,7 +38,14 @@ public class EducationApiController {
     public ResponseEntity<EducationEvent> create(@RequestBody @Valid EducationRequestDto dto) {
 
         log.debug("Input data for creating education request: {} ", dto);
-        var response = educationService.create(dto);
+
+        var currentSpan = this.tracer.currentSpan();
+        if (currentSpan == null) {
+            currentSpan = this.tracer.nextSpan().start();
+        }
+        String traceId = currentSpan.context().traceId();
+
+        var response = educationService.create(dto, traceId);
 
         return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
@@ -61,8 +71,15 @@ public class EducationApiController {
             @PathVariable Long requestId, @RequestBody @Valid UpdateStatusDto dto) {
 
         log.debug("Updating Request with id {} by the status: {} ", requestId, dto);
+
+        var currentSpan = this.tracer.currentSpan();
+        if (currentSpan == null) {
+            currentSpan = this.tracer.nextSpan().start();
+        }
+        String traceId = currentSpan.context().traceId();
+
         var command = mapper.toStatusChangeCommand(dto, EDUCATION.name(), requestId);
-        educationService.updateStatus(command);
+        educationService.updateStatus(command, traceId);
 
         return new ResponseEntity<>(command, HttpStatus.OK);
     }

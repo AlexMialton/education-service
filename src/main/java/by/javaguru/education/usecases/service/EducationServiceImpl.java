@@ -31,7 +31,7 @@ public class EducationServiceImpl implements EducationService {
 
     @Override
     @Transactional
-    public EducationEvent create(EducationRequestDto dto) {
+    public EducationEvent create(EducationRequestDto dto, String traceId) {
 
         EducationRequest newRequest = educationMapper.toEntity(dto);
         newRequest.setStatus(CREATED);
@@ -40,7 +40,7 @@ public class EducationServiceImpl implements EducationService {
         log.debug("The request with the Id {} was saved", newRequest.getId());
 
         var event = educationMapper.toEducationEvent(newRequest, TYPE, isPresentTime(newRequest), CREATED.name());
-        outboxService.create(event, ServiceName.EDUCATION_SAGA);
+        outboxService.create(event, ServiceName.EDUCATION_SAGA, traceId);
 
         return event;
     }
@@ -58,7 +58,7 @@ public class EducationServiceImpl implements EducationService {
 
     @Override
     @Transactional
-    public void updateStatus(StatusChangeCommand command) {
+    public void updateStatus(StatusChangeCommand command, String traceId) {
         EducationRequest request = getRequest(command.requestId());
 
         changeStatus(request, command.status());
@@ -70,7 +70,8 @@ public class EducationServiceImpl implements EducationService {
                             TYPE,
                             isPresentTime(request),
                             command.status().name()),
-                    ServiceName.EDUCATION_SAGA);
+                    ServiceName.EDUCATION_SAGA,
+                    traceId);
         }
     }
 

@@ -43,4 +43,7 @@ public class Outbox {
 
     @Column(name = "fail_count", nullable = false)
     private Integer failCount;
+
+    @Column(name = "trace_id", nullable = false)
+    private String traceId;
 }
