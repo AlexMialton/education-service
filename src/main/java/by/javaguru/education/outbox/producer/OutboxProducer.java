@@ -26,12 +26,13 @@ public class OutboxProducer {
     @Value("${app.kafka-topics.outbox-topic}")
     private String topicName;
 
-    public CompletableFuture<SendResult<String, Object>> sendCommand(String messageId, OutboxCommand command) {
+    public CompletableFuture<SendResult<String, Object>> sendCommand(
+            String messageId, OutboxCommand command, String traceId) {
 
-        log.info("Sending {} to topic {} with traceId: {}", command, topicName, command.traceId());
+        log.info("Sending {} to topic {} with traceId: {}", command, topicName, traceId);
 
         ProducerRecord<String, Object> record = new ProducerRecord<>(topicName, messageId, command);
-        record.headers().add(new RecordHeader("traceId", command.traceId().getBytes(StandardCharsets.UTF_8)));
+        record.headers().add(new RecordHeader("traceId", traceId.getBytes(StandardCharsets.UTF_8)));
 
         return kafkaTemplate.send(record).whenComplete((result, ex) -> {
             if (ex == null) {

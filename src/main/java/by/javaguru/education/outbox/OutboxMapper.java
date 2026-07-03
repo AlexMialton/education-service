@@ -11,6 +11,5 @@ public interface OutboxMapper {
     @Mapping(target = "type", source = "outbox.targetServiceType")
     @Mapping(target = "typeFrom", source = "outbox.sourceServiceType")
     @Mapping(target = "createdAt", source = "createdAt")
-    @Mapping(target = "traceId", source = "outbox.traceId")
     OutboxCommand toOutboxCommand(Outbox outbox, Instant createdAt);
 }
