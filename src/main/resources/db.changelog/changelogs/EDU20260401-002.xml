@@ -59,7 +59,7 @@
                                                   'NOTIFICATION',
                                                   'RESOURCES',
                                                   'PROFILER',
-                                                  'SAGA'));
+                                                  'EDUCATION_SAGA'));
         </sql>
     </changeSet>
 
