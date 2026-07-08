@@ -30,6 +30,7 @@ import org.testcontainers.shaded.org.awaitility.Awaitility;
 @SpringBootTest(
         properties = {
             "EDUCATION_TOPIC=jdmik17.education.inbox",
+            "SPRING_PROFILES_ACTIVE=default",
             "spring.main.allow-bean-definition-overriding=true",
             "spring.kafka.consumer.properties.spring.json.value.default.type=by.javaguru.jdmik17.common.saga.StatusChangeCommand"
         })
@@ -78,9 +79,8 @@ public class EducationEventHandlerIntegrationTest {
                 .pollInterval(Duration.ofMillis(POLLING_INTERVAL_MS))
                 .untilAsserted(
                         () -> { // wait until a certain event happens, but maximum 5 sec
-                            verify(educationCommandHandler, times(1))
-                                    .handleStatusChangeCommand(command, messageKey, "traceId");
-                            verify(educationService, times(1)).updateStatus(command, "traceId");
+                            verify(educationCommandHandler, times(1)).handleStatusChangeCommand(command, messageKey);
+                            verify(educationService, times(1)).updateStatus(command);
                         });
 
         checkIfMessageIsNotInDltTopic(educationTopic + "-DLT");

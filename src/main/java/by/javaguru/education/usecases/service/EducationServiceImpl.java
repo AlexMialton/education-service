@@ -12,6 +12,7 @@ import by.javaguru.jdmik17.common.RequestStatus;
 import by.javaguru.jdmik17.common.ServiceName;
 import by.javaguru.jdmik17.common.education.EducationEvent;
 import by.javaguru.jdmik17.common.saga.StatusChangeCommand;
+import io.opentelemetry.api.trace.Span;
 import java.time.LocalDate;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,7 +32,7 @@ public class EducationServiceImpl implements EducationService {
 
     @Override
     @Transactional
-    public EducationEvent create(EducationRequestDto dto, String traceId) {
+    public EducationEvent create(EducationRequestDto dto) {
 
         EducationRequest newRequest = educationMapper.toEntity(dto);
         newRequest.setStatus(CREATED);
@@ -39,8 +40,13 @@ public class EducationServiceImpl implements EducationService {
         repository.save(newRequest);
         log.debug("The request with the Id {} was saved", newRequest.getId());
 
+        Span span = Span.current();
+
+        String traceId = span.getSpanContext().getTraceId();
+        String spanId = span.getSpanContext().getSpanId();
+
         var event = educationMapper.toEducationEvent(newRequest, TYPE, isPresentTime(newRequest), CREATED.name());
-        outboxService.create(event, ServiceName.EDUCATION_SAGA, traceId);
+        outboxService.create(event, ServiceName.EDUCATION_SAGA, traceId, spanId);
 
         return event;
     }
@@ -58,20 +64,21 @@ public class EducationServiceImpl implements EducationService {
 
     @Override
     @Transactional
-    public void updateStatus(StatusChangeCommand command, String traceId) {
+    public void updateStatus(StatusChangeCommand command) {
         EducationRequest request = getRequest(command.requestId());
 
         changeStatus(request, command.status());
 
         if (command.status() == RequestStatus.SUCCESS) {
-            outboxService.create(
-                    educationMapper.toEducationEvent(
-                            request,
-                            TYPE,
-                            isPresentTime(request),
-                            command.status().name()),
-                    ServiceName.EDUCATION_SAGA,
-                    traceId);
+            var educationEvent = educationMapper.toEducationEvent(
+                    request, TYPE, isPresentTime(request), command.status().name());
+
+            Span span = Span.current();
+
+            String traceId = span.getSpanContext().getTraceId();
+            String spanId = span.getSpanContext().getSpanId();
+
+            outboxService.create(educationEvent, ServiceName.EDUCATION_SAGA, traceId, spanId);
         }
     }
 

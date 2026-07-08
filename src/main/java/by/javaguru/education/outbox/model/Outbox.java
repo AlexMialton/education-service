@@ -46,4 +46,7 @@ public class Outbox {
 
     @Column(name = "trace_id", nullable = false)
     private String traceId;
+
+    @Column(name = "span_id", nullable = false)
+    private String spanId;
 }

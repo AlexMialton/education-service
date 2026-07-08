@@ -6,9 +6,9 @@ import by.javaguru.jdmik17.common.saga.StatusChangeCommand;
 
 public interface EducationService {
 
-    EducationEvent create(EducationRequestDto dto, String traceId);
+    EducationEvent create(EducationRequestDto dto);
 
     EducationEvent getEducationRequest(Long id);
 
-    void updateStatus(StatusChangeCommand command, String traceId);
+    void updateStatus(StatusChangeCommand command);
 }

@@ -10,6 +10,12 @@ import by.javaguru.jdmik17.common.education.EducationEvent;
 import by.javaguru.jdmik17.common.outbox.OutboxStatus;
 import by.javaguru.jdmik17.common.util.KafkaKeyUtils;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import io.opentelemetry.api.trace.Span;
+import io.opentelemetry.api.trace.SpanContext;
+import io.opentelemetry.api.trace.TraceFlags;
+import io.opentelemetry.api.trace.TraceState;
+import io.opentelemetry.context.Context;
+import io.opentelemetry.context.Scope;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
@@ -48,7 +54,7 @@ public class OutboxService {
         sendBatchToKafka(recordsToProcess);
     }
 
-    public void create(EducationEvent event, ServiceName type, String traceId) {
+    public void create(EducationEvent event, ServiceName type, String traceId, String spanId) {
         try {
             String payload = objectMapper.writeValueAsString(event);
 
@@ -61,6 +67,7 @@ public class OutboxService {
                     .statusChangeTime(Instant.now())
                     .failCount(0)
                     .traceId(traceId)
+                    .spanId(spanId)
                     .build();
 
             outboxRepository.save(outbox);
@@ -72,11 +79,22 @@ public class OutboxService {
     }
 
     private void sendBatchToKafka(List<Outbox> recordsToProcess) {
+
         for (Outbox record : recordsToProcess) {
+            SpanContext spanContext = SpanContext.createFromRemoteParent(
+                    record.getTraceId(), record.getSpanId(), TraceFlags.getSampled(), TraceState.getDefault());
+
+            Span span = Span.wrap(spanContext);
+            Context context = Context.root().with(span);
+
             String messageId = KafkaKeyUtils.buildKey(
                     record.getRequestId(), APP_NAME.name().toLowerCase(Locale.ROOT));
-            outboxProducer.sendCommand(
-                    messageId, outboxMapper.toOutboxCommand(record, Instant.now()), record.getTraceId());
+
+            try (Scope _ = context.makeCurrent()) {
+                var outboxCommand = outboxMapper.toOutboxCommand(record, Instant.now());
+                outboxProducer.sendCommand(messageId, outboxCommand);
+            }
+
             log.info("Outbox record with ID: {} was sent to Kafka", record.getId());
         }
     }
