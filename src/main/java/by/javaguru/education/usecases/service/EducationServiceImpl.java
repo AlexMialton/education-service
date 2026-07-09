@@ -28,7 +28,7 @@ public class EducationServiceImpl implements EducationService {
     private final EducationMapper educationMapper;
     private final OutboxService outboxService;
 
-    private static final String TYPE = ServiceName.EDUCATION.name();
+    private static final String TYPE = ServiceName.EDUCATION_SAGA.name();
 
     @Override
     @Transactional
